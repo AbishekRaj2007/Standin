@@ -23,6 +23,8 @@ export const Config = z.object({
   open: z.boolean().default(true),
   bundle: z.boolean().default(false),
   allowSleep: z.boolean().default(false),
+  /** Keep screenshots, step logs and traces after a session (default: delete them). */
+  keepRawData: z.boolean().default(false),
   headless: z.boolean().default(true),
 });
 export type Config = z.infer<typeof Config>;

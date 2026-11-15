@@ -697,3 +697,10 @@ code {
   color: var(--blocker);
   flex-basis: 100%;
 }
+
+.check-help {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+  margin: 4px 0 0 24px;
+}

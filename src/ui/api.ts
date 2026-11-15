@@ -33,6 +33,7 @@ export const RunRequest = z.object({
   storageState: z.string().optional(),
   writeUps: z.boolean().default(true),
   headed: z.boolean().default(false),
+  keepRaw: z.boolean().default(false),
 });
 export type RunRequest = z.infer<typeof RunRequest>;
 
@@ -139,6 +140,7 @@ export function createApi(opts: StandinApiOptions) {
         effort: defaults.effort ?? RUN_DEFAULTS.effort,
         allowedOrigins: defaults.allowedOrigins ?? [],
         storageState: defaults.storageState ?? '',
+        keepRawData: defaults.keepRawData ?? false,
       },
       credentials: apiKeyProblem(facts.env, facts.anthropicProfile) === null,
       outDir: path.relative(root, outDir) || '.',
@@ -269,6 +271,7 @@ export function createApi(opts: StandinApiOptions) {
         headless: !request.headed,
         allowSleep: false,
         writeUps: request.writeUps,
+        keepRaw: request.keepRaw,
         ...(request.storageState ? { storageState: path.resolve(root, request.storageState) } : {}),
         viewer: { bundle: false, open: false },
         signal: job.abort.signal,
@@ -355,6 +358,15 @@ export function createApi(opts: StandinApiOptions) {
     const report = await readReport(dir).catch(() => null);
     if (!report) throw new ApiError(404, 'This session has no report yet.');
     const base = `standin-${id}`;
+    // A cleaned-up session has no screenshots left; serve the files saved before cleanup.
+    const saved = path.join(dir, format === 'md' ? 'report.md' : 'report.pdf');
+    if (existsSync(saved)) {
+      return {
+        body: await readFile(saved),
+        type: format === 'md' ? 'text/markdown; charset=utf-8' : 'application/pdf',
+        filename: `${base}.${format}`,
+      };
+    }
     if (format === 'md') {
       return {
         body: Buffer.from(await reportMarkdownFromDisk(dir, report), 'utf8'),

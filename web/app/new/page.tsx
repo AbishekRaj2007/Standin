@@ -27,6 +27,7 @@ interface Form {
   seed: string;
   writeUps: boolean;
   headed: boolean;
+  keepRaw: boolean;
 }
 
 const EFFORTS = ['low', 'medium', 'high'];
@@ -57,6 +58,7 @@ export default function NewRunPage() {
           seed: '',
           writeUps: true,
           headed: false,
+          keepRaw: m.defaults.keepRawData,
         });
       })
       .catch((e: Error) => setError(e.message));
@@ -117,6 +119,7 @@ export default function NewRunPage() {
         ...(form.seed.trim() ? { seed: Number.parseInt(form.seed, 10) } : {}),
         writeUps: form.writeUps,
         headed: form.headed,
+        keepRaw: form.keepRaw,
       });
       router.push(`/runs/${job.id}`);
     } catch (e) {
@@ -312,6 +315,19 @@ export default function NewRunPage() {
               />
               Show the browser window while it runs
             </label>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={form.keepRaw}
+                onChange={(e) => set('keepRaw', e.target.checked)}
+              />
+              Keep screenshots and raw data after the run
+            </label>
+            <small className="check-help">
+              Off by default: once the report is made, screenshots, step logs and traces are
+              deleted. The report (web page, PDF and Markdown) is kept, with the key screenshots
+              inside it.
+            </small>
           </details>
         </div>
 

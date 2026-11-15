@@ -12,6 +12,7 @@ import {
 } from '../report/index.js';
 import type { DetectOptions } from '../signals/index.js';
 import type { Io } from './confirm.js';
+import { readSession } from '../types/index.js';
 
 export interface ReportCommandOptions extends DetectOptions {
   /** Ask Claude for fresh write-ups (spends API money). */
@@ -30,6 +31,14 @@ export async function reportCommand(
   opts: ReportCommandOptions,
   io: Io,
 ): Promise<Report> {
+  const session = await readSession(sessionDir);
+  if (session.runs.length && session.runs.every((r) => !existsSync(path.join(sessionDir, r.dir)))) {
+    throw new Error(
+      `${sessionDir} was cleaned up after its report was made: the screenshots and step logs are gone, ` +
+        'so it cannot be rebuilt. report.html, report.pdf and report.md are in that folder. ' +
+        'Use --keep-raw on future runs to keep the raw data.',
+    );
+  }
   let report = await reportFromDisk(sessionDir, opts);
   if (opts.writeUpModel) {
     const r = await addWriteUps(report, opts.writeUpModel);

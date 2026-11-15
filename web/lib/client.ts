@@ -38,6 +38,7 @@ export interface Meta {
     effort: string;
     allowedOrigins: string[];
     storageState: string;
+    keepRawData: boolean;
   };
   credentials: boolean;
   outDir: string;

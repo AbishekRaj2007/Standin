@@ -103,6 +103,18 @@ Then `pnpm standin run`. Flags override the file.
 Only test apps you own or have permission to test. The browser is confined to localhost
 and the hosts you list; anything else is blocked and recorded.
 
+## Data after a run
+
+When a session finishes, Standin keeps a small report and deletes the raw data:
+
+- **Kept** in `runs/<session>/`: `report.html` (one file, with its screenshots built in),
+  `report.pdf`, `report.md`, `report.json` and `session.json`.
+- **Deleted**: each run's screenshots, step logs (`events.jsonl`) and browser traces.
+
+A cleaned-up session cannot be rebuilt with `standin report`. To keep everything, pass
+`--keep-raw`, set `keepRawData: true` in `standin.config`, or tick "Keep screenshots and raw
+data" in the web app.
+
 ## How the personas work
 
 An AI agent with a browser is a perfect bot: it reads every word and never gets bored.

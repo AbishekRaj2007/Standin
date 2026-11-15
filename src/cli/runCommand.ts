@@ -9,6 +9,7 @@ import {
   type Effort,
   type Persona,
   type Session,
+  readSession,
 } from '../types/index.js';
 import type { Io } from './confirm.js';
 import { executeRun } from './execute.js';
@@ -16,6 +17,7 @@ import { runSession } from './session.js';
 import { reportCommand } from './reportCommand.js';
 import { WriteUpBatch } from '../report/writeups.js';
 import { buildViewer } from '../viewer/build.js';
+import { cleanupRawData, exportReport, formatBytes } from '../report/index.js';
 import { openReport } from './open.js';
 import { apiKeyProblem, capMessage, reachProblem, targetProblem } from './guards.js';
 import { withReset } from './reset.js';
@@ -39,6 +41,11 @@ export interface RunCommandOptions {
   storageState?: string;
   /** One extra Claude call per session for finding write-ups (PLAN.md 6.5). */
   writeUps?: boolean;
+  /**
+   * Keep screenshots, step logs and traces after the session. By default they are
+   * deleted once report.html (self-contained), report.md and report.pdf exist.
+   */
+  keepRaw?: boolean;
   /** Shell command run before each run so every run starts from the same data (PLAN.md 9.4). */
   reset?: string;
   /** report.html options (PLAN.md 7.7, 7.8). */
@@ -175,13 +182,15 @@ export async function runCommand(
     );
     io.out('');
     let html = '';
-    await reportCommand(
+    const keepRaw = opts.keepRaw ?? false;
+    const report = await reportCommand(
       result.dir,
       {
         ...(opts.slowLoadMs ? { slowLoadMs: opts.slowLoadMs } : {}),
         buildViewer: async (d, report) =>
           (html = await buildViewer(d, report, {
-            bundle: opts.viewer?.bundle ?? false,
+            // Without raw data the report must carry its own screenshots.
+            bundle: !keepRaw || (opts.viewer?.bundle ?? false),
             ...(opts.slowLoadMs ? { slowLoadMs: opts.slowLoadMs } : {}),
           })),
         writeUpModel:
@@ -196,6 +205,17 @@ export async function runCommand(
       },
       io,
     );
+    if (!keepRaw) {
+      try {
+        await exportReport(result.dir, report, { md: true, pdf: true });
+        const { bytesFreed } = await cleanupRawData(result.dir, await readSession(result.dir));
+        io.out(
+          `Deleted screenshots, step logs and traces (${formatBytes(bytesFreed)}). Kept report.html, report.pdf and report.md. Use --keep-raw to keep them.`,
+        );
+      } catch (err) {
+        io.err(`Raw data was kept: ${(err as Error).message}`);
+      }
+    }
     if (html && (opts.viewer?.open ?? true)) openReport(html);
     return result;
   } finally {

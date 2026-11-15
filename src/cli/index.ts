@@ -69,6 +69,10 @@ export function buildProgram(): Command {
     .option('--no-writeups', 'skip the one Claude call that writes up findings')
     .option('--bundle', 'inline screenshots so report.html is one shareable file')
     .option('--no-open', 'do not open the report when the session ends')
+    .option(
+      '--keep-raw',
+      'keep screenshots, step logs and traces (default: deleted after the report)',
+    )
     .option('-y, --yes', 'skip the cost confirmation')
     .action(async (o) => {
       let config;
@@ -92,6 +96,7 @@ export function buildProgram(): Command {
           allowSleep: o.allowSleep ? true : undefined,
           bundle: o.bundle ? true : undefined,
           open: o.open === false ? false : undefined,
+          keepRawData: o.keepRaw ? true : undefined,
         });
       } catch (err) {
         console.error((err as Error).message);
@@ -120,6 +125,7 @@ export function buildProgram(): Command {
             ...(config.storageState ? { storageState: config.storageState } : {}),
             ...(config.reset ? { reset: config.reset } : {}),
             viewer: { bundle: config.bundle, open: config.open },
+            keepRaw: config.keepRawData,
           },
           consoleIo,
         );
@@ -140,18 +146,29 @@ export function buildProgram(): Command {
     .option('--pdf', 'also write report.pdf (with screenshots)')
     .action(async (dir: string, o) => {
       let html = '';
-      await reportCommand(
-        dir,
-        {
-          ...(o.slowLoadMs ? { slowLoadMs: o.slowLoadMs } : {}),
-          buildViewer: async (d, report) =>
-            (html = await buildViewer(d, report, {
-              bundle: Boolean(o.bundle),
-              ...(o.slowLoadMs ? { slowLoadMs: o.slowLoadMs } : {}),
-            })),
-        },
-        consoleIo,
-      );
+      if (!existsSync(dir)) {
+        console.error(`No such session folder: ${dir}`);
+        process.exitCode = 1;
+        return;
+      }
+      try {
+        await reportCommand(
+          dir,
+          {
+            ...(o.slowLoadMs ? { slowLoadMs: o.slowLoadMs } : {}),
+            buildViewer: async (d, report) =>
+              (html = await buildViewer(d, report, {
+                bundle: Boolean(o.bundle),
+                ...(o.slowLoadMs ? { slowLoadMs: o.slowLoadMs } : {}),
+              })),
+          },
+          consoleIo,
+        );
+      } catch (err) {
+        console.error((err as Error).message);
+        process.exitCode = 1;
+        return;
+      }
       if (o.md || o.pdf) {
         const report = await readReport(dir);
         for (const f of await exportReport(dir, report, { md: o.md, pdf: o.pdf }))
