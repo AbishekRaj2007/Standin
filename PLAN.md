@@ -368,7 +368,7 @@ Goal: everything the harness needs from the browser, with no AI involved yet.
   Signal's "phone" is equally slow on any machine. Store the measured factor in the
   first event. *Check:* e2e test, the throttled benchmark lands within 20% of the
   target on every CI platform.
-- [ ] **2.10 Keep awake on macOS.** During a run on macOS, hold a `caffeinate -i`
+- [x] **2.10 Keep awake on macOS.** During a run on macOS, hold a `caffeinate -i`
   child process and end it when the run ends, fails or is interrupted. Does nothing
   on other platforms or with `--allow-sleep`. *Check:* unit test, the helper starts
   only on darwin and is always cleaned up.
