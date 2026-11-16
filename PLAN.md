@@ -398,7 +398,7 @@ Goal: the first real run. No persona limits yet; this phase proves the loop.
 - [x] **3.4 Decide.** `decideStep(context, screenshot)` builds the request, calls
   Claude and returns a validated `StepOutput`; an invalid output gets one retry.
   *Check:* unit tests with the fake, valid and invalid output.
-- [ ] **3.5 Run loop.** `runOnce(config)`: observe, decide, act, record, repeat. Ends
+- [x] **3.5 Run loop.** `runOnce(config)`: observe, decide, act, record, repeat. Ends
   on `done`, `give_up`, the step cap (default 40) or the cost cap. Saves the trace.
   *Check:* unit test with a mocked browser and the fake.
 - [ ] **3.6 Wire `standin run`.** Flags `--url`, `--task`, `--max-steps`,

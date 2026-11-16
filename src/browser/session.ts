@@ -1,5 +1,12 @@
 import type { Page, Request } from 'playwright';
-import type { Action, ChangeReport, ElementInfo, FailedRequest, Rect } from '../types/index.js';
+import type {
+  Action,
+  ChangeReport,
+  ElementInfo,
+  FailedRequest,
+  Measurements,
+  Rect,
+} from '../types/index.js';
 import { buildChangeReport, readMutations } from './change.js';
 import {
   elementAt,
@@ -316,4 +323,37 @@ export class BrowserSession {
       })
       .catch(() => null);
   }
+}
+
+/** Merges an observation and the result of acting on it into one Measurements record. */
+export function toMeasurements(
+  obs: Observation,
+  r: ActResult | null,
+  isMobile: boolean,
+): Measurements {
+  return {
+    url: obs.url,
+    title: obs.title,
+    viewport: obs.viewport,
+    isMobile,
+    sinceSettledMs: obs.sinceSettledMs,
+    consoleErrors: [...obs.consoleErrors, ...(r?.consoleErrors ?? [])],
+    failedRequests: [...obs.failedRequests, ...(r?.failedRequests ?? [])],
+    slowResponses: [...obs.slowResponses, ...(r?.slowResponses ?? [])],
+    blockedRequests: [...obs.blockedRequests, ...(r?.blockedRequests ?? [])],
+    visibleErrorTexts: r?.visibleErrorTexts ?? [],
+    element: r?.element ?? null,
+    formSubmit: r?.formSubmit ?? false,
+    sameFormAfter: r?.sameFormAfter ?? false,
+    change: r?.change ?? null,
+    regionWordCount: r?.region?.wordCount ?? null,
+    loadMs: r?.change?.navigated ? r.change.settleMs : null,
+  };
+}
+
+/** What the run loop needs from a browser; BrowserSession implements it. */
+export interface BrowserDriver {
+  goto(url: string): Promise<void>;
+  observe(): Promise<Observation>;
+  act(action: Action, scale: number): Promise<ActResult>;
 }
