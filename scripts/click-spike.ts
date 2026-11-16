@@ -17,6 +17,8 @@ import {
 } from '../src/agent/claude.js';
 import { loadPrompt } from '../src/agent/prompts.js';
 import { consoleIo } from '../src/cli/confirm.js';
+import { apiKeyProblem } from '../src/cli/guards.js';
+import { hasAnthropicProfile } from '../src/doctor/facts.js';
 import { startZoo } from '../fixtures/zoo/server.js';
 
 interface Target {
@@ -48,7 +50,8 @@ const yes = args.includes('--yes');
 const Point = z.object({ x: z.number(), y: z.number() });
 
 async function main() {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set');
+  const keyProblem = apiKeyProblem(process.env, hasAnthropicProfile(process.env));
+  if (keyProblem) throw new Error(keyProblem);
   const calls = TARGETS.length * SCALES.length * 2;
   const perCall = costUsd(model, {
     inputTokens: imageTokensFor({ width: 1280, height: 800 }) + 200,
@@ -64,6 +67,7 @@ async function main() {
   const zoo = await startZoo({ port: 0 });
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const anon = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   // Create an account and a project so the logged-in pages exist.
   await page.goto(zoo.url + '/signup');
   await page.fill('#name', 'Spike');
@@ -82,9 +86,11 @@ async function main() {
 
   for (const scale of SCALES) {
     for (const t of TARGETS) {
-      await page.goto(zoo.url + t.page);
-      const box = await bbox(page, t.selector);
-      const full = await page.screenshot({ type: 'png' });
+      // The landing and sign-up pages are seen logged out, the rest logged in.
+      const p = t.page === '/' || t.page === '/signup' ? anon : page;
+      await p.goto(zoo.url + t.page);
+      const box = await bbox(p, t.selector);
+      const full = await p.screenshot({ type: 'png' });
       const w = Math.round(1280 * scale);
       const h = Math.round(800 * scale);
       const png = scale === 1 ? full : await sharp(full).resize(w, h).png().toBuffer();

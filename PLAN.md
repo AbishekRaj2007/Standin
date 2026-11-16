@@ -405,7 +405,7 @@ Goal: the first real run. No persona limits yet; this phase proves the loop.
   `--max-cost`, `--model`. Print each step's thought and action as it happens, then
   total tokens and cost. **(spends API money)**
   *Check:* a run completes sign-up on the clean zoo.
-- [ ] **3.7 Click-accuracy spike.** A script that asks Claude to click named targets
+- [x] **3.7 Click-accuracy spike.** A script that asks Claude to click named targets
   on zoo screenshots and measures the hit rate, for plain coordinates and for
   Anthropic's computer-use toolset. Write the result under "Decisions" at the end of
   this file and keep the better method. If both are poor, switch to numbered marks
@@ -627,7 +627,7 @@ Record each as it is made, with the date and the numbers behind it.
 |---|---|
 | Name | Open. **`standin` is taken on npm** (checked 2026-11-16, version 1.0.1 published by someone else). Pick another package name before publishing; the CLI command can stay `standin`. |
 | Open source or product | Open. Building the CLI first keeps both possible. `package.json` says `UNLICENSED` until this is decided (9.7). |
-| Click method | Open. Settled by task 3.7. |
+| Click method | **Plain coordinates (2026-11-16, task 3.7).** On 12 zoo targets (buttons, links, text fields) at full scale (1280x800) and half scale (640x400), claude-opus-5-5 at medium effort hit 24/24 with plain coordinates from structured output and 24/24 with the computer toolset (`computer_toolset_20260801`). Spike cost $0.674 for 48 requests. With a tie, plain coordinates stay: they are already the step output, keep one request per step, and need no tool loop. Not yet measured: Rush's 0.4 scale, Signal's phone screen, and targets as small as the 20 px tiny-tap-target. Numbered marks remain the fallback if persona runs show misses. |
 | Model backend | **Claude only (2026-11-16).** Local models were dropped: in a manual test, Qwen3-VL 8B on a 16 GB Mac kept reasoning and stopping. Not to be revisited without a new reason. |
 | Default Claude model | `claude-opus-5-5` until task 8.7, which tests Haiku and Sonnet. |
 | Change kinds `focus` and `input` | **Added (2026-11-16).** Found while recording fixtures: a click into a text field and typing into it are not DOM mutations, so the harness reported "nothing changed", told the persona its click failed, and every field focus looked like a dead click. A click that moves the cursor into a field is now `focus`, and typed text landing in a field is `input`. |
