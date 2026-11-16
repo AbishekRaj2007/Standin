@@ -555,7 +555,7 @@ Goal: numbers that say how good the tool is. This phase spends the most API mone
 - [x] **8.1 Scoring matrix.** `fixtures/zoo/matrix.json`: the clean build, each defect
   alone, and three combinations, with the task for each.
   *Check:* validates against a schema.
-- [ ] **8.2 `standin score`.** Starts the zoo with each defect set, runs the personas,
+- [x] **8.2 `standin score`.** Starts the zoo with each defect set, runs the personas,
   and stores sessions under `scores/<date>/`. Before starting it prints the number of
   runs and an estimated cost from Phase 3's measured cost per run, and asks to
   continue. *Check:* a dry run prints the plan and exits.

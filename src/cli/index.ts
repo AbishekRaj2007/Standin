@@ -94,8 +94,43 @@ export function buildProgram(): Command {
 
   program
     .command('score')
-    .description('score Standin against the zoo fixture app')
-    .action(() => notImplemented('score'));
+    .description('score Standin against the zoo (calls the Claude API; the most expensive command)')
+    .option('--dry-run', 'print the plan and estimated cost, then exit')
+    .option('--rows <ids>', 'matrix rows, comma-separated', list)
+    .option('--persona <names>', 'personas, comma-separated', list)
+    .option('--runs <n>', 'runs per persona per row', num)
+    .option('--model <id>', 'Claude model')
+    .option('--cost-per-run <usd>', 'measured cost of one run, for the estimate', num)
+    .option('--no-writeups', 'skip finding write-ups')
+    .option('--allow-sleep', 'do not keep a Mac awake')
+    .option('-y, --yes', 'skip the cost confirmation')
+    .action(async (o) => {
+      // The zoo is a fixture of the source checkout, not part of the package.
+      const modPath = '../../fixtures/zoo/score.js';
+      let mod: {
+        SCORE_DEFAULTS: Record<string, unknown>;
+        runScore: (o: Record<string, unknown>) => Promise<string | null>;
+      };
+      try {
+        mod = (await import(modPath)) as typeof mod;
+      } catch {
+        console.error('standin score needs a source checkout with fixtures/zoo (use pnpm score).');
+        process.exitCode = 1;
+        return;
+      }
+      await mod.runScore({
+        ...mod.SCORE_DEFAULTS,
+        ...(o.rows ? { rows: o.rows } : {}),
+        ...(o.persona ? { personas: o.persona } : {}),
+        ...(o.runs ? { runs: o.runs } : {}),
+        ...(o.model ? { model: o.model } : {}),
+        ...(o.costPerRun ? { costPerRun: o.costPerRun } : {}),
+        dryRun: Boolean(o.dryRun),
+        yes: Boolean(o.yes),
+        writeUps: o.writeups !== false,
+        allowSleep: Boolean(o.allowSleep),
+      });
+    });
 
   program
     .command('doctor')
@@ -107,8 +142,4 @@ export function buildProgram(): Command {
     });
 
   return program;
-}
-
-function notImplemented(name: string): void {
-  console.log(`${name}: not implemented`);
 }
