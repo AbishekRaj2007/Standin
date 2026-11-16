@@ -281,7 +281,7 @@ Goal: an empty but working TypeScript project with the shared data shapes define
 - [x] **0.3 CLI skeleton.** `src/cli/index.ts` with commander: commands `run`,
   `report`, `score`, `doctor`, each printing "not implemented".
   *Check:* `pnpm standin --help` lists the four commands.
-- [ ] **0.4 Shared schemas.** In `src/types/`, zod schemas and inferred types for:
+- [x] **0.4 Shared schemas.** In `src/types/`, zod schemas and inferred types for:
   `Action` (a discriminated union of click, type, scroll, back, wait, read_closely,
   give_up, done), `StepOutput` (A4 step 3), `Measurements`, `Event`, `Persona`,
   `Config`, `Finding`.
