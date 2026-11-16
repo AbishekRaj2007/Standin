@@ -561,7 +561,7 @@ Goal: numbers that say how good the tool is. This phase spends the most API mone
   continue. *Check:* a dry run prints the plan and exits.
 - [x] **8.3 Matching.** Match findings to planted defects using the manifest (page
   and expected signals). *Check:* unit tests on saved sessions.
-- [ ] **8.4 Metrics.** Recall per defect and overall, false positives on the clean
+- [x] **8.4 Metrics.** Recall per defect and overall, false positives on the clean
   build, give-up rate per persona, clean against defective. Written to
   `scores/<date>/summary.json` and printed as a table.
   *Check:* unit tests on constructed sessions.

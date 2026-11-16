@@ -10,3 +10,8 @@ standin.config.*
 coverage/
 test-results/
 .claude/
+
+# compiled output that a misconfigured tsc can drop next to sources
+fixtures/**/*.js
+fixtures/**/*.js.map
+fixtures/**/*.d.ts
