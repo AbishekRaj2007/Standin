@@ -401,7 +401,7 @@ Goal: the first real run. No persona limits yet; this phase proves the loop.
 - [x] **3.5 Run loop.** `runOnce(config)`: observe, decide, act, record, repeat. Ends
   on `done`, `give_up`, the step cap (default 40) or the cost cap. Saves the trace.
   *Check:* unit test with a mocked browser and the fake.
-- [ ] **3.6 Wire `standin run`.** Flags `--url`, `--task`, `--max-steps`,
+- [x] **3.6 Wire `standin run`.** Flags `--url`, `--task`, `--max-steps`,
   `--max-cost`, `--model`. Print each step's thought and action as it happens, then
   total tokens and cost. **(spends API money)**
   *Check:* a run completes sign-up on the clean zoo.
@@ -633,4 +633,5 @@ Record each as it is made, with the date and the numbers behind it.
 | Change kinds `focus` and `input` | **Added (2026-11-16).** Found while recording fixtures: a click into a text field and typing into it are not DOM mutations, so the harness reported "nothing changed", told the persona its click failed, and every field focus looked like a dead click. A click that moves the cursor into a field is now `focus`, and typed text landing in a field is `input`. |
 | Recordings for detector tests | **Scripted stand-ins (2026-11-16).** `test/recordings/` holds recordings from `scripts/record-fixtures.ts`: real browser and harness, scripted persona outputs. Task 5.1 stays open until recordings from Phase 4 runs with Claude are added next to them. |
 | Clustering | As written in 6.2: one finding per page, signal type and target. The same dead button therefore yields several findings (dead click, repeated clicks, expectation mismatch). Revisit in 8.6 if it crowds the top five. |
+| Measured cost of one run (3.6) | **2026-11-16, claude-opus-5-5, effort medium.** The Phase 3 agent (`--persona plain`, full-resolution 1280x800 screenshots) completed sign-up on the clean zoo in 9 steps for **$0.1128** (about $0.0125 per step; the up-front estimate was $0.037 per step). The 2,703-token system prefix was written to the cache once and read from it on every later step. Use `--cost-per-run 0.11` with `pnpm score` until persona runs (smaller screenshots, more steps) are measured. |
 

@@ -142,8 +142,7 @@ These are the product. A change that violates one makes the personas behave like
 All code for phases 0 to 9 is built and tested without API calls (`pnpm test`,
 `pnpm test:e2e`). Open in `PLAN.md`:
 
-- Tasks that spend API money and need `ANTHROPIC_API_KEY` plus a go-ahead: 3.6 check,
-  3.7, 4.9 check, 4.10, 6.5 check, 6.8, 8.5, 8.6, 8.7, 9.6.
+- Tasks that spend API money and need credentials plus a go-ahead: 3.7, 4.9 check, 4.10, 6.5 check, 6.8, 8.5, 8.6, 8.7, 9.6.
 - 5.1: `test/recordings/` holds scripted stand-ins until real Phase 4 recordings exist.
 - 7.8 and 9.2: manual checks (a real `standin run` opening the report; a person logging
   in through `standin login`).
@@ -151,5 +150,6 @@ All code for phases 0 to 9 is built and tested without API calls (`pnpm test`,
 - 9.7: the npm name `standin` is taken and the licence is undecided.
 - 0.7: CI on GitHub has not been confirmed green from here (the repository is private).
 
-Next: run 3.6 (`pnpm zoo`, then `pnpm standin run --persona plain --task "Sign up for an
-account"`) to measure the cost of one run.
+3.6 is done: one Phase 3 run completes zoo sign-up for $0.11 on claude-opus-5-5
+(recorded under Decisions in `PLAN.md`). Next: 3.7, the click-accuracy spike
+(`pnpm tsx scripts/click-spike.ts`, 48 requests).
