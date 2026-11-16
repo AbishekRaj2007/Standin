@@ -498,7 +498,7 @@ Goal: several runs become one ranked list of findings.
 - [x] **6.2 Clustering.** Group signals across runs into findings by page (URL path),
   signal type and target. *Check:* unit test, the same dead button in three runs
   becomes one finding with three occurrences.
-- [ ] **6.3 Severity.** Rank by: did it end the run, the share of runs affected, and
+- [x] **6.3 Severity.** Rank by: did it end the run, the share of runs affected, and
   whether harness and persona signals agree. Three levels: blocker, major, minor.
   *Check:* unit tests on constructed inputs.
 - [ ] **6.4 `report.json`.** Findings with severity, confidence (runs affected out of
