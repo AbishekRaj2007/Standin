@@ -64,6 +64,7 @@ export interface RunDeps {
 }
 
 export interface RunResult {
+  persona?: string;
   outcome: RunOutcome;
   reason: string;
   steps: number;
@@ -258,7 +259,16 @@ export async function runOnce(cfg: RunConfig, deps: RunDeps): Promise<RunResult>
     personaSeconds,
   };
   await appendEvent(cfg.run.dir, end);
-  return { outcome, reason, steps, usage, personaSeconds, runId: cfg.run.id, runDir: cfg.run.dir };
+  return {
+    persona: p.name,
+    outcome,
+    reason,
+    steps,
+    usage,
+    personaSeconds,
+    runId: cfg.run.id,
+    runDir: cfg.run.dir,
+  };
 }
 
 function describe(a: Action): string {

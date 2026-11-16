@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
+import globals from 'globals';
 
 export default tseslint.config(
   { ignores: ['dist/**', 'node_modules/**', 'runs/**', 'scores/**', 'coverage/**'] },
@@ -16,6 +17,6 @@ export default tseslint.config(
   },
   {
     files: ['src/viewer/assets/**/*.js'],
-    languageOptions: { globals: { window: 'readonly', document: 'readonly', console: 'readonly' } },
+    languageOptions: { globals: globals.browser, sourceType: 'script' },
   },
 );

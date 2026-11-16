@@ -525,19 +525,19 @@ Goal: several runs become one ranked list of findings.
 
 Goal: a page where anyone can see what happened. Plain HTML and vanilla JavaScript.
 
-- [ ] **7.1 Generator.** `src/viewer/build.ts` writes `report.html` into the session
+- [x] **7.1 Generator.** `src/viewer/build.ts` writes `report.html` into the session
   directory with the report and events embedded as JSON and screenshots referenced
   by relative path. *Check:* the file opens from disk with no server.
-- [ ] **7.2 Findings list.** The opening view: findings by severity with confidence
+- [x] **7.2 Findings list.** The opening view: findings by severity with confidence
   and personas affected. *Check:* by eye against `report.json`.
-- [ ] **7.3 Run picker and timeline.** Choose a run; see its steps as a vertical
+- [x] **7.3 Run picker and timeline.** Choose a run; see its steps as a vertical
   timeline with signal markers. *Check:* by eye.
-- [ ] **7.4 Step view.** The screenshot with the click point marked; beside it the
+- [x] **7.4 Step view.** The screenshot with the click point marked; beside it the
   persona's thought, expectation, whether the last one was met, the measurements and
   the remaining patience. *Check:* by eye on a run with a dead click.
-- [ ] **7.5 Finding to step links.** Clicking an occurrence opens that run at that
+- [x] **7.5 Finding to step links.** Clicking an occurrence opens that run at that
   step. *Check:* by eye.
-- [ ] **7.6 Keyboard and layout.** Arrow keys move between steps; the layout works at
+- [x] **7.6 Keyboard and layout.** Arrow keys move between steps; the layout works at
   laptop width; light and dark themes follow the system setting.
   *Check:* by eye in both themes.
 - [ ] **7.7 `--bundle` option.** Inline the screenshots as data URIs so that the

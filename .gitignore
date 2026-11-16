@@ -9,3 +9,4 @@ standin.config.*
 *.log
 coverage/
 test-results/
+.claude/

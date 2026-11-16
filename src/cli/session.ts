@@ -61,7 +61,7 @@ export async function runSession(
       session.runs.push({
         runId: r.runId,
         dir: path.relative(dir, r.runDir).split(path.sep).join('/'),
-        persona: persona.name,
+        persona: r.persona ?? persona.name,
         n,
         seed,
         outcome: r.outcome,
