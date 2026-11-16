@@ -492,7 +492,7 @@ Goal: turn event logs into findings. No API calls in this phase.
 
 Goal: several runs become one ranked list of findings.
 
-- [ ] **6.1 Multiple runs.** `--runs N` and `--persona a,b,c` run sequentially, each
+- [x] **6.1 Multiple runs.** `--runs N` and `--persona a,b,c` run sequentially, each
   into its own run directory under one session directory with a `session.json` index.
   *Check:* unit test with mocked runs.
 - [ ] **6.2 Clustering.** Group signals across runs into findings by page (URL path),

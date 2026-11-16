@@ -1,17 +1,24 @@
 import { chromium } from 'playwright';
 import { ClaudeStepModel, estimateStepCostUsd, formatUsage } from '../agent/claude.js';
-import type { RunResult } from '../agent/run.js';
 import { keepAwake } from '../browser/keepAwake.js';
 import { currentFacts } from '../doctor/facts.js';
 import { loadPersona } from '../persona/load.js';
-import { DEFAULT_MODEL, StepOutput, type Effort } from '../types/index.js';
+import {
+  DEFAULT_MODEL,
+  StepOutput,
+  type Effort,
+  type Persona,
+  type Session,
+} from '../types/index.js';
 import type { Io } from './confirm.js';
 import { executeRun } from './execute.js';
+import { runSession } from './session.js';
 
 export interface RunCommandOptions {
   url: string;
   task: string;
-  persona: string;
+  personas: string[];
+  runs: number;
   seed: number | undefined;
   maxSteps: number;
   maxCost: number;
@@ -22,10 +29,13 @@ export interface RunCommandOptions {
   yes: boolean;
   headless: boolean;
   allowSleep: boolean;
+  slowLoadMs?: number;
+  storageState?: string;
 }
 
 export const RUN_DEFAULTS = {
   persona: 'rush',
+  runs: 1,
   maxSteps: 40,
   maxCost: 2,
   model: DEFAULT_MODEL,
@@ -33,25 +43,57 @@ export const RUN_DEFAULTS = {
   outDir: 'runs',
 };
 
-/** `standin run`: one persona run with its enforced limits. Spends API money. */
-export async function runCommand(opts: RunCommandOptions, io: Io): Promise<RunResult | null> {
+export interface CostPlan {
+  runs: number;
+  perStepUsd: number;
+  maxUsd: number;
+}
+
+/** Upper bound for a session: every run hits its step cap or its cost cap. */
+export function planCost(
+  personas: Persona[],
+  runs: number,
+  model: string,
+  maxSteps: number,
+  maxCost: number,
+): CostPlan {
+  let maxUsd = 0;
+  let perStep = 0;
+  for (const p of personas) {
+    const shot = {
+      width: Math.round(p.device.viewport.width * p.screenshotScale),
+      height: Math.round(p.device.viewport.height * p.screenshotScale),
+    };
+    const step = estimateStepCostUsd(model, shot);
+    perStep = Math.max(perStep, step);
+    maxUsd += runs * Math.min(maxCost, step * maxSteps);
+  }
+  return { runs: personas.length * runs, perStepUsd: perStep, maxUsd };
+}
+
+export interface RunCommandResult {
+  dir: string;
+  session: Session;
+}
+
+/** `standin run`: personas x runs, sequentially, into one session. Spends API money. */
+export async function runCommand(
+  opts: RunCommandOptions,
+  io: Io,
+): Promise<RunCommandResult | null> {
   const facts = currentFacts();
   if (!facts.env.ANTHROPIC_API_KEY?.trim()) {
     io.err('ANTHROPIC_API_KEY is not set. Export it before running personas (see .env.example).');
     return null;
   }
-  const persona = loadPersona(opts.persona);
+  const personas = opts.personas.map((p) => loadPersona(p));
   const seed = opts.seed ?? Math.floor(Math.random() * 2 ** 31);
-  const shot = {
-    width: Math.round(persona.device.viewport.width * persona.screenshotScale),
-    height: Math.round(persona.device.viewport.height * persona.screenshotScale),
-  };
-  const perStep = estimateStepCostUsd(opts.model, shot);
-  const upTo = Math.min(opts.maxCost, perStep * opts.maxSteps);
+  const plan = planCost(personas, opts.runs, opts.model, opts.maxSteps, opts.maxCost);
   io.out(
-    `Persona ${persona.displayName}, seed ${seed}. Up to ${opts.maxSteps} requests to ${opts.model}. ` +
-      `Estimated cost: about $${perStep.toFixed(3)} per step, at most $${upTo.toFixed(2)} ` +
-      `(cost cap $${opts.maxCost.toFixed(2)}).`,
+    `${plan.runs} run(s): ${personas.map((p) => p.displayName).join(', ')} x ${opts.runs}, seed ${seed}.\n` +
+      `Each step is one request to ${opts.model}, about $${plan.perStepUsd.toFixed(3)}. ` +
+      `At most $${plan.maxUsd.toFixed(2)} in total (step cap ${opts.maxSteps}, ` +
+      `cost cap $${opts.maxCost.toFixed(2)} per run); usually much less.`,
   );
   if (!opts.yes && !(await io.confirm('Continue?'))) {
     io.out('Not started.');
@@ -67,32 +109,44 @@ export async function runCommand(opts: RunCommandOptions, io: Io): Promise<RunRe
       schema: StepOutput,
       onUsage: (u, m) => io.out(formatUsage(u, m)),
     });
-    const result = await executeRun({
-      url: opts.url,
-      task: opts.task,
-      persona,
-      seed,
-      n: 1,
-      root: opts.outDir,
-      model,
-      effort: opts.effort,
-      maxSteps: opts.maxSteps,
-      maxCostUsd: opts.maxCost,
-      allowedOrigins: opts.allowedOrigins,
-      headless: opts.headless,
-      facts,
-      browser,
-      log: io.out,
-    });
-    const u = result.usage;
-    io.out(
-      `\n${result.outcome}: ${result.reason}\n${result.steps} steps, ` +
-        `${result.personaSeconds.toFixed(0)} simulated seconds, ` +
-        `${u.inputTokens + u.cacheReadTokens + u.cacheWriteTokens} input tokens ` +
-        `(${u.cacheReadTokens} cached), ${u.outputTokens} output tokens, $${u.costUsd.toFixed(4)}\n` +
-        `Run directory: ${result.runDir}`,
+    return await runSession(
+      {
+        url: opts.url,
+        task: opts.task,
+        model: opts.model,
+        effort: opts.effort,
+        personas,
+        runs: opts.runs,
+        seed,
+        outDir: opts.outDir,
+      },
+      ({ persona, n, seed: s, root }) => {
+        io.out(`\n=== ${persona.displayName}, run ${n} of ${opts.runs} ===`);
+        return executeRun({
+          url: opts.url,
+          task: opts.task,
+          persona,
+          seed: s,
+          n,
+          root,
+          model,
+          effort: opts.effort,
+          maxSteps: opts.maxSteps,
+          maxCostUsd: opts.maxCost,
+          allowedOrigins: opts.allowedOrigins,
+          headless: opts.headless,
+          facts,
+          browser,
+          log: io.out,
+          ...(opts.storageState ? { storageState: opts.storageState } : {}),
+        });
+      },
+      (r, i, total) =>
+        io.out(
+          `--- run ${i}/${total}: ${r.outcome} (${r.reason}) in ${r.steps} steps, ` +
+            `${r.personaSeconds.toFixed(0)} simulated s, $${r.usage.costUsd.toFixed(4)}`,
+        ),
     );
-    return result;
   } finally {
     await browser.close();
     awake.stop();

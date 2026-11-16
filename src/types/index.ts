@@ -8,3 +8,4 @@ export * from './finding.js';
 export * from './eventLog.js';
 export * from './runDir.js';
 export * from './signal.js';
+export * from './session.js';
