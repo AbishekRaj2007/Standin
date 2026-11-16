@@ -153,4 +153,6 @@ All code for phases 0 to 9 is built and tested without API calls (`pnpm test`,
 3.6 is done: one Phase 3 run completes zoo sign-up for $0.11 on claude-opus-5-5
 (recorded under Decisions in `PLAN.md`). 3.7 is done: plain coordinates and the computer
 toolset both hit 24/24, so plain coordinates stay (Decisions in `PLAN.md`).
-Checkpoint 3 is reached. Next: 4.9, the three personas on the clean zoo.
+Checkpoint 3 is reached. 4.9 is done: all three personas complete sign-up on the
+clean zoo ($0.21 a session). Next: 4.10, each persona against below-fold-submit,
+jargon-label and slow-endpoint.

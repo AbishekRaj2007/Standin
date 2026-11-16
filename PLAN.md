@@ -449,7 +449,7 @@ Goal: three personas that behave differently because the harness makes them.
 - [x] **4.8 Trait variation.** A seeded generator varies patience and reading speed by
   up to 20% per run; the seed is stored in the first event.
   *Check:* unit test, the same seed gives the same traits.
-- [ ] **4.9 Wire personas into `standin run`** with `--persona` and `--seed`.
+- [x] **4.9 Wire personas into `standin run`** with `--persona` and `--seed`.
   **(spends API money)** *Check:* all three personas run the clean zoo.
 - [ ] **4.10 Behaviour check.** Run each persona against `below-fold-submit`,
   `jargon-label` and `slow-endpoint`. **(spends API money)**
@@ -634,4 +634,5 @@ Record each as it is made, with the date and the numbers behind it.
 | Recordings for detector tests | **Scripted stand-ins (2026-11-16).** `test/recordings/` holds recordings from `scripts/record-fixtures.ts`: real browser and harness, scripted persona outputs. Task 5.1 stays open until recordings from Phase 4 runs with Claude are added next to them. |
 | Clustering | As written in 6.2: one finding per page, signal type and target. The same dead button therefore yields several findings (dead click, repeated clicks, expectation mismatch). Revisit in 8.6 if it crowds the top five. |
 | Measured cost of one run (3.6) | **2026-11-16, claude-opus-5-5, effort medium.** The Phase 3 agent (`--persona plain`, full-resolution 1280x800 screenshots) completed sign-up on the clean zoo in 9 steps for **$0.1128** (about $0.0125 per step; the up-front estimate was $0.037 per step). The 2,703-token system prefix was written to the cache once and read from it on every later step. Use `--cost-per-run 0.11` with `pnpm score` until persona runs (smaller screenshots, more steps) are measured. |
+| Persona runs on the clean zoo (4.9) | **2026-11-16, claude-opus-5-5, seed 49, task "Sign up for an account".** All three completed. Rush: 8 steps, 28.8 of 79.2 simulated s, $0.057 (submitted with Enter instead of clicking). Asha: 9 steps, 29.3 of 355.9 s, $0.088 (said several times that she saw nothing about payment). Signal: 9 steps, 38.5 of 129.9 s, $0.070, calibrated CPU slowdown 48.78x (benchmark 12 ms to 624 ms against a 600 ms target). Session $0.21 with no findings; the system prefix was read from the cache on every step after the first. |
 
