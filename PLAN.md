@@ -395,7 +395,7 @@ Goal: the first real run. No persona limits yet; this phase proves the loop.
   action set, think-aloud rules) and `step.md` (notes so far, last expectation, what
   the harness says changed). Nothing volatile before the cache breakpoint.
   *Check:* unit test, two builds of the system prompt are byte-identical.
-- [ ] **3.4 Decide.** `decideStep(context, screenshot)` builds the request, calls
+- [x] **3.4 Decide.** `decideStep(context, screenshot)` builds the request, calls
   Claude and returns a validated `StepOutput`; an invalid output gets one retry.
   *Check:* unit tests with the fake, valid and invalid output.
 - [ ] **3.5 Run loop.** `runOnce(config)`: observe, decide, act, record, repeat. Ends
