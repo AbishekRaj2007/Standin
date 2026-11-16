@@ -423,7 +423,7 @@ Goal: three personas that behave differently because the harness makes them.
   description, device profile, throttle profile, patience budget (seconds), reading
   speed (words per minute), screenshot scale, notes cap, unknown concepts, voice.
   A loader validates them. *Check:* unit test loads all three.
-- [ ] **4.2 Time-cost model.** `src/persona/time.ts`: a pure function giving the
+- [x] **4.2 Time-cost model.** `src/persona/time.ts`: a pure function giving the
   simulated seconds for each action (reading by word count and reading speed, waits
   by real elapsed time, a fixed cost for clicks and typing by length). Model time is
   never charged (A10).
