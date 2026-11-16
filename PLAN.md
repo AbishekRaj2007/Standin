@@ -595,7 +595,7 @@ Windows.
   with a message saying how to allow it. A missing API key, an unreachable URL and a
   hit cap each give a one-line explanation.
   *Check:* unit tests for each message.
-- [ ] **9.4 Starting state.** An optional `reset` command in the config that runs
+- [x] **9.4 Starting state.** An optional `reset` command in the config that runs
   before each run, so that every run starts from the same data. *Check:* e2e test.
 - [ ] **9.5 README.** What it is, a two-minute quick start, how personas work, the
   zoo scores, the cost per session for each model tested, the limits and what the

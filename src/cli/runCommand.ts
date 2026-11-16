@@ -18,6 +18,7 @@ import { WriteUpBatch } from '../report/writeups.js';
 import { buildViewer } from '../viewer/build.js';
 import { openReport } from './open.js';
 import { apiKeyProblem, capMessage, reachProblem, targetProblem } from './guards.js';
+import { withReset } from './reset.js';
 
 export interface RunCommandOptions {
   url: string;
@@ -135,7 +136,7 @@ export async function runCommand(
         seed,
         outDir: opts.outDir,
       },
-      ({ persona, n, seed: s, root }) => {
+      withReset(opts.reset, ({ persona, n, seed: s, root }) => {
         io.out(`\n=== ${persona.displayName}, run ${n} of ${opts.runs} ===`);
         return executeRun({
           url: opts.url,
@@ -155,7 +156,7 @@ export async function runCommand(
           log: io.out,
           ...(opts.storageState ? { storageState: opts.storageState } : {}),
         });
-      },
+      }),
       (r, i, total) => {
         io.out(
           `--- run ${i}/${total}: ${r.outcome} (${r.reason}) in ${r.steps} steps, ` +
