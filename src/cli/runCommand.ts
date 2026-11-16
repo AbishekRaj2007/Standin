@@ -13,6 +13,8 @@ import {
 import type { Io } from './confirm.js';
 import { executeRun } from './execute.js';
 import { runSession } from './session.js';
+import { reportCommand } from './reportCommand.js';
+import { WriteUpBatch } from '../report/writeups.js';
 
 export interface RunCommandOptions {
   url: string;
@@ -31,6 +33,8 @@ export interface RunCommandOptions {
   allowSleep: boolean;
   slowLoadMs?: number;
   storageState?: string;
+  /** One extra Claude call per session for finding write-ups (PLAN.md 6.5). */
+  writeUps?: boolean;
 }
 
 export const RUN_DEFAULTS = {
@@ -109,7 +113,7 @@ export async function runCommand(
       schema: StepOutput,
       onUsage: (u, m) => io.out(formatUsage(u, m)),
     });
-    return await runSession(
+    const result = await runSession(
       {
         url: opts.url,
         task: opts.task,
@@ -147,6 +151,24 @@ export async function runCommand(
             `${r.personaSeconds.toFixed(0)} simulated s, $${r.usage.costUsd.toFixed(4)}`,
         ),
     );
+    io.out('');
+    await reportCommand(
+      result.dir,
+      {
+        ...(opts.slowLoadMs ? { slowLoadMs: opts.slowLoadMs } : {}),
+        writeUpModel:
+          opts.writeUps === false
+            ? null
+            : new ClaudeStepModel({
+                model: opts.model,
+                effort: 'low',
+                schema: WriteUpBatch,
+                onUsage: (u, m) => io.out(formatUsage(u, m)),
+              }),
+      },
+      io,
+    );
+    return result;
   } finally {
     await browser.close();
     awake.stop();

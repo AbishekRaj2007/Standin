@@ -512,7 +512,7 @@ Goal: several runs become one ranked list of findings.
 - [x] **6.6 Terminal summary.** After a session: task completion per persona, then
   findings by severity with the path to the report.
   *Check:* snapshot test of the output.
-- [ ] **6.7 `standin report <session-dir>`.** Rebuild signals and the report from
+- [x] **6.7 `standin report <session-dir>`.** Rebuild signals and the report from
   existing events with no browser. *Check:* the rebuilt `report.json` is identical
   apart from the write-ups.
 - [ ] **6.8 End-to-end check.** Run three personas, three runs each, on the zoo with

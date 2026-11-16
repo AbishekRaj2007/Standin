@@ -3,6 +3,7 @@ import { currentFacts, formatChecks, runDoctor } from '../doctor/index.js';
 import { Effort } from '../types/index.js';
 import { consoleIo } from './confirm.js';
 import { runCommand, RUN_DEFAULTS } from './runCommand.js';
+import { reportCommand } from './reportCommand.js';
 
 const num = (v: string) => {
   const n = Number(v);
@@ -60,9 +61,16 @@ export function buildProgram(): Command {
     });
 
   program
-    .command('report')
-    .description('rebuild a report from an existing session directory')
-    .action(() => notImplemented('report'));
+    .command('report <session-dir>')
+    .description('rebuild signals and the report from a session directory, with no browser')
+    .option('--slow-load-ms <ms>', 'slow-load threshold', num)
+    .action(async (dir: string, o) => {
+      await reportCommand(
+        dir,
+        { ...(o.slowLoadMs ? { slowLoadMs: o.slowLoadMs } : {}) },
+        consoleIo,
+      );
+    });
 
   program
     .command('score')
