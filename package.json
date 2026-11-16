@@ -14,7 +14,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
-    "standin": "tsx src/cli/main.ts"
+    "standin": "tsx src/cli/main.ts",
+    "zoo": "tsx fixtures/zoo/main.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

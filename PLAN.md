@@ -309,17 +309,17 @@ doctor` all pass locally, and CI is green on macOS, Linux and Windows.
 
 Goal: a small app to test against, with every defect in A7 switchable.
 
-- [ ] **1.1 Server.** `fixtures/zoo/server.ts`: a small Node server rendering HTML
+- [x] **1.1 Server.** `fixtures/zoo/server.ts`: a small Node server rendering HTML
   from template strings, in-memory data, no build step. Script `pnpm zoo` serves it
   on port 4100. *Check:* opening localhost:4100 shows a landing page.
-- [ ] **1.2 Clean flow.** Pages: landing, sign up (name, email, password), dashboard,
+- [x] **1.2 Clean flow.** Pages: landing, sign up (name, email, password), dashboard,
   create project (name, description), project page, invite teammate (email). Plain,
   clear labels and visible error messages.
   *Check:* the whole flow can be completed by hand.
-- [ ] **1.3 Defect switch.** Read active defects from the `ZOO_DEFECTS` environment
+- [x] **1.3 Defect switch.** Read active defects from the `ZOO_DEFECTS` environment
   variable (comma-separated IDs). Expose `GET /__zoo/defects` returning the active
   list. *Check:* the endpoint returns what was set.
-- [ ] **1.4 Implement the eight defects** from A7, one at a time, each changing only
+- [x] **1.4 Implement the eight defects** from A7, one at a time, each changing only
   what its row describes. *Check:* each is visible by hand when switched on, and the
   clean build is unchanged when it is off.
 - [ ] **1.5 Defect manifest.** `fixtures/zoo/defects.json`: for each defect its ID,
