@@ -67,3 +67,12 @@ describe('doctor', () => {
     expect(checks.find((c) => c.name === 'Browser')?.status).toBe('fail');
   });
 });
+
+describe('credentials without ANTHROPIC_API_KEY', () => {
+  it('accepts an ant login profile and says so, without printing anything secret', () => {
+    const checks = runDoctor({ ...facts({}), anthropicProfile: true });
+    const key = checks.find((c) => c.name === 'ANTHROPIC_API_KEY');
+    expect(key?.status).toBe('ok');
+    expect(key?.detail).toMatch(/ant auth login/);
+  });
+});

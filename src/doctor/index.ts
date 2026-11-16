@@ -1,4 +1,4 @@
-import { detectChip, osName, type SystemFacts } from './facts.js';
+import { credentialSource, detectChip, osName, type SystemFacts } from './facts.js';
 
 export * from './facts.js';
 
@@ -54,12 +54,18 @@ export function runDoctor(facts: SystemFacts, opts: DoctorOptions = {}): Check[]
     });
   }
 
-  const key = facts.env.ANTHROPIC_API_KEY;
-  const hasKey = typeof key === 'string' && key.trim() !== '';
+  const source = credentialSource(facts);
   checks.push({
     name: 'ANTHROPIC_API_KEY',
-    status: hasKey ? 'ok' : 'fail',
-    detail: hasKey ? 'set' : 'not set. Export ANTHROPIC_API_KEY before running personas.',
+    status: source ? 'ok' : 'fail',
+    detail:
+      source === 'api_key'
+        ? 'set'
+        : source === 'auth_token'
+          ? 'not set; using ANTHROPIC_AUTH_TOKEN'
+          : source === 'profile'
+            ? 'not set; using your `ant auth login` profile'
+            : 'not set. Export ANTHROPIC_API_KEY or run `ant auth login` before running personas.',
   });
 
   return checks;

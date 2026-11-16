@@ -19,6 +19,9 @@ describe('9.3 guard rails', () => {
     expect(m).toMatch(/ANTHROPIC_API_KEY is not set/);
     oneLine(m);
     expect(apiKeyProblem({ ANTHROPIC_API_KEY: 'x' })).toBeNull();
+    // What the SDK also accepts: an auth token or an `ant auth login` profile.
+    expect(apiKeyProblem({ ANTHROPIC_AUTH_TOKEN: 'x' })).toBeNull();
+    expect(apiKeyProblem({}, true)).toBeNull();
   });
 
   it('an unreachable URL', async () => {

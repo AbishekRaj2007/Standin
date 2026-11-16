@@ -15,6 +15,7 @@ import { reportCommand } from '../../src/cli/reportCommand.js';
 import { planCost } from '../../src/cli/runCommand.js';
 import { runSession } from '../../src/cli/session.js';
 import { currentFacts } from '../../src/doctor/facts.js';
+import { apiKeyProblem } from '../../src/cli/guards.js';
 import { loadPersona } from '../../src/persona/load.js';
 import { WriteUpBatch } from '../../src/report/writeups.js';
 import {
@@ -114,8 +115,9 @@ export async function runScore(opts: ScoreOptions, io: Io = consoleIo): Promise<
   io.out(formatPlan(plan, opts));
   if (opts.dryRun) return null;
   const facts = currentFacts();
-  if (!facts.env.ANTHROPIC_API_KEY?.trim()) {
-    io.err('ANTHROPIC_API_KEY is not set. Export it before scoring.');
+  const keyProblem = apiKeyProblem(facts.env, facts.anthropicProfile);
+  if (keyProblem) {
+    io.err(keyProblem);
     return null;
   }
   if (!opts.yes && !(await io.confirm('Continue?'))) {

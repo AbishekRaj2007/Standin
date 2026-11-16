@@ -1,4 +1,5 @@
 import { isAllowedUrl } from '../browser/allowlist.js';
+import { credentialSource } from '../doctor/facts.js';
 import type { RunOutcome } from '../types/index.js';
 
 /** One-line explanations for the ways a run cannot start or stops early (PLAN.md 9.3). */
@@ -18,10 +19,14 @@ export function targetProblem(url: string, allowedOrigins: readonly string[]): s
   );
 }
 
-export function apiKeyProblem(env: Record<string, string | undefined>): string | null {
-  return env.ANTHROPIC_API_KEY?.trim()
+/** Accepts what the SDK accepts: an API key, an auth token, or an `ant auth login` profile. */
+export function apiKeyProblem(
+  env: Record<string, string | undefined>,
+  anthropicProfile = false,
+): string | null {
+  return credentialSource({ env, anthropicProfile })
     ? null
-    : 'ANTHROPIC_API_KEY is not set. Export it before running personas (see .env.example).';
+    : 'ANTHROPIC_API_KEY is not set. Export it or run `ant auth login` before running personas (see .env.example).';
 }
 
 export type FetchLike = (

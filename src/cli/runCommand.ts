@@ -96,7 +96,7 @@ export async function runCommand(
   const facts = currentFacts();
   const problem =
     targetProblem(opts.url, opts.allowedOrigins) ??
-    apiKeyProblem(facts.env) ??
+    apiKeyProblem(facts.env, facts.anthropicProfile) ??
     (await reachProblem(opts.url));
   if (problem) {
     io.err(problem);
