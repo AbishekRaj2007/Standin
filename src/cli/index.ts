@@ -6,6 +6,7 @@ import { reportCommand } from './reportCommand.js';
 import { buildViewer } from '../viewer/build.js';
 import { openReport } from './open.js';
 import { findConfig, loadConfigFile, mergeConfig } from './config.js';
+import { DEFAULT_AUTH_FILE, loginCommand } from './login.js';
 
 const num = (v: string) => {
   const n = Number(v);
@@ -166,6 +167,21 @@ export function buildProgram(): Command {
         writeUps: o.writeups !== false,
         allowSleep: Boolean(o.allowSleep),
       });
+    });
+
+  program
+    .command('login')
+    .description('open a visible browser to log in with a test account and save the session')
+    .requiredOption('--url <url>', 'the login page or any page behind it')
+    .option('--out <file>', 'where to save the login state', DEFAULT_AUTH_FILE)
+    .option('--allow <origins>', 'extra allowed origins or hosts, comma-separated', list, [])
+    .action(async (o) => {
+      try {
+        await loginCommand({ url: o.url, out: o.out, allowedOrigins: o.allow }, consoleIo);
+      } catch (err) {
+        console.error((err as Error).message);
+        process.exitCode = 1;
+      }
     });
 
   program
