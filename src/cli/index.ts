@@ -34,6 +34,7 @@ const num = (v: string) => {
   return n;
 };
 const list = (v: string, prev: string[] = []) => [...prev, ...v.split(',').map((s) => s.trim())];
+const repeat = (v: string, prev: string[] = []) => [...prev, v];
 
 export function buildProgram(): Command {
   const program = new Command();
@@ -49,7 +50,8 @@ export function buildProgram(): Command {
     .description('run personas against a web app (calls the Claude API and costs money)')
     .option('--config <file>', 'config file (default: standin.config.* in this folder)')
     .option('--url <url>', 'the app to test')
-    .option('--task <task>', 'what the persona should try to do (repeatable)', list)
+    // Repeatable, never split: task text often contains commas.
+    .option('--task <task>', 'what the persona should try to do (repeat for more tasks)', repeat)
     .option('--persona <names>', 'persona names or YAML paths, comma-separated', list)
     .option('--runs <n>', 'runs per persona', num)
     .option('--seed <n>', 'seed for trait variation', (v) => Number.parseInt(v, 10))
