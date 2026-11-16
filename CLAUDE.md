@@ -149,7 +149,8 @@ Still open in `PLAN.md`, none of it building work:
 - Manual checks: 7.8 (a real `standin run` opening the report), 9.2 (a person logging in
   through `standin login`).
 - 9.5: README zoo scores wait on 8.5.
-- 9.7: the npm name `standin` is taken and the licence is undecided.
+- 9.7: the project is private and unlicensed (decided); the packed tarball still needs
+  confirming on Linux and Windows through the CI `package` job.
 - 0.7: CI on GitHub has not been confirmed green from here (the repository is private).
 
 The local, gitignored `standin.config.mjs` sets Haiku 5.5 for cheap runs; the project
