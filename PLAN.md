@@ -278,7 +278,7 @@ Goal: an empty but working TypeScript project with the shared data shapes define
   *Check:* `pnpm build` and `pnpm lint` succeed on an empty `src/index.ts`.
 - [x] **0.2 Create the folder layout** from A6, each folder with an `index.ts`.
   *Check:* the tree matches A6.
-- [ ] **0.3 CLI skeleton.** `src/cli/index.ts` with commander: commands `run`,
+- [x] **0.3 CLI skeleton.** `src/cli/index.ts` with commander: commands `run`,
   `report`, `score`, `doctor`, each printing "not implemented".
   *Check:* `pnpm standin --help` lists the four commands.
 - [ ] **0.4 Shared schemas.** In `src/types/`, zod schemas and inferred types for:
