@@ -6,6 +6,8 @@ import { createRunDir, readEvents, type RunDir } from '../types/index.js';
 import { FakeStepModel } from './fakeModel.js';
 import { runOnce, type RunConfig } from './run.js';
 import { ModelRefusalError, ZERO_USAGE } from './claude.js';
+import { patienceLevel } from './run.js';
+import { chargeSeconds } from '../persona/time.js';
 import { samplePersona, sampleStepOutput } from '../../test/support/samples.js';
 import { FakeBrowser } from '../../test/support/fakeBrowser.js';
 
@@ -104,5 +106,29 @@ describe('runOnce', () => {
     expect(model.requests).toHaveLength(3);
     expect(new Set(model.requests.map((r) => r.system)).size).toBe(1);
     expect(model.requests.every((r) => r.images.length === 1)).toBe(true);
+  });
+
+  it('ends as "gave up: out of patience" when the budget is spent', async () => {
+    const model = new FakeStepModel([click]);
+    const r = await runOnce(cfg({ traits: { patienceSeconds: 6, readingWpm: 400 } }), {
+      model,
+      browser: new FakeBrowser({ elapsedMs: 600 }),
+      charge: chargeSeconds,
+    });
+    expect(r.outcome).toBe('out_of_patience');
+    expect(r.reason).toBe('gave up: out of patience');
+    expect(r.steps).toBe(3); // 2.5 s per click
+    // The persona was told it was running out before the end.
+    expect(model.requests.at(-1)!.text).toMatch(/about to leave|restless/);
+    const events = await readEvents(run.dir);
+    const last = events.at(-2);
+    expect(last?.kind === 'step' && last.patienceLevel).toBe('gone');
+  });
+
+  it('maps remaining patience to coarse levels', () => {
+    expect(patienceLevel(90, 100)).toBe('fine');
+    expect(patienceLevel(40, 100)).toBe('restless');
+    expect(patienceLevel(10, 100)).toBe('about_to_leave');
+    expect(patienceLevel(0, 100)).toBe('gone');
   });
 });

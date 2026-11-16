@@ -429,7 +429,7 @@ Goal: three personas that behave differently because the harness makes them.
   never charged (A10).
   *Check:* unit tests for each action type, and one showing a slow API response
   costs the persona nothing.
-- [ ] **4.3 Patience budget.** The run loop charges each step, shows the persona a
+- [x] **4.3 Patience budget.** The run loop charges each step, shows the persona a
   coarse sense of remaining patience (fine, getting restless, about to leave), and
   ends the run as "gave up: out of patience" at zero.
   *Check:* unit test, a run with a tiny budget ends that way.
