@@ -42,6 +42,7 @@ describe('prompts', () => {
         urlAfter: 'http://localhost/a',
         networkRequests: 0,
         domMutations: 0,
+        focusChanged: false,
         settleMs: 500,
       },
       patience: 'restless',

@@ -76,6 +76,8 @@ export function describeChange(c: ChangeReport | null, last: Action | null): str
     case 'network':
     case 'dom':
       return 'something on the page changed';
+    case 'focus':
+      return 'the thing you clicked is now selected (for a text field, the cursor is in it)';
     case 'none':
       return 'nothing on the screen seemed to change';
   }

@@ -7,7 +7,7 @@ import type {
   Measurements,
   Rect,
 } from '../types/index.js';
-import { buildChangeReport, readMutations } from './change.js';
+import { buildChangeReport, focusSignature, readMutations } from './change.js';
 import {
   elementAt,
   focusedFormSignature,
@@ -225,6 +225,7 @@ export class BrowserSession {
     const navBefore = this.navigations;
     const reqBefore = this.requestCount;
     const mutBefore = await readMutations(this.page);
+    const focusBefore = await focusSignature(this.page);
     let element: ElementInfo | null = null;
     let formSubmit = false;
     let formSig: string | null = null;
@@ -287,6 +288,7 @@ export class BrowserSession {
         urlAfter: this.page.url(),
         networkRequests: this.requestCount - reqBefore,
         domMutations: navigated ? mutAfter : Math.max(0, mutAfter - mutBefore),
+        focusChanged: !navigated && (await focusSignature(this.page)) !== focusBefore,
         settleMs,
       });
       if (formSig) sameFormAfter = await hasForm(this.page, formSig);

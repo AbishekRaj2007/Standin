@@ -28,13 +28,40 @@ export function classifyChange(c: {
   navigated: boolean;
   networkRequests: number;
   domMutations: number;
+  focusChanged?: boolean;
 }): ChangeKind {
   if (c.navigated) return 'navigation';
   if (c.networkRequests > 0) return 'network';
   if (c.domMutations > 0) return 'dom';
+  if (c.focusChanged) return 'focus';
   return 'none';
 }
 
 export function buildChangeReport(c: Omit<ChangeReport, 'kind'>): ChangeReport {
   return { ...c, kind: classifyChange(c) };
+}
+
+/**
+ * Identifies the focused editable field, so a click that puts the cursor in a
+ * field counts as a change. Focus on buttons and links is not something a person
+ * notices, so it reads as 'none'.
+ */
+export async function focusSignature(page: Page): Promise<string> {
+  return page
+    .evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el || el === document.body) return 'none';
+      const editable =
+        el.isContentEditable ||
+        el.tagName === 'TEXTAREA' ||
+        el.tagName === 'SELECT' ||
+        (el.tagName === 'INPUT' &&
+          !['button', 'submit', 'reset', 'image', 'checkbox', 'radio'].includes(
+            (el as HTMLInputElement).type,
+          ));
+      if (!editable) return 'none';
+      const all = [...document.querySelectorAll(el.tagName)];
+      return `${el.tagName}:${el.id}:${all.indexOf(el)}`;
+    })
+    .catch(() => 'unknown');
 }

@@ -122,6 +122,12 @@ describe('2.5 change detection', () => {
       expect(r.formSubmit).toBe(false);
     });
   });
+  it('clicking into a text field reports focus', async () => {
+    await withZoo([], desktop, async (o, zoo) => {
+      await o.session.goto(zoo.url + '/signup');
+      expect((await clickAt(o, '#name')).change?.kind).toBe('focus');
+    });
+  });
   it('a working link reports navigation', async () => {
     await withZoo([], desktop, async (o, zoo) => {
       await o.session.goto(zoo.url);

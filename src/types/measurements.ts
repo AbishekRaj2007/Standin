@@ -11,7 +11,8 @@ export const ElementInfo = z.object({
 });
 export type ElementInfo = z.infer<typeof ElementInfo>;
 
-export const ChangeKind = z.enum(['navigation', 'network', 'dom', 'none']);
+/** `focus`: only keyboard focus moved, e.g. a click into a text field. */
+export const ChangeKind = z.enum(['navigation', 'network', 'dom', 'focus', 'none']);
 export type ChangeKind = z.infer<typeof ChangeKind>;
 
 export const ChangeReport = z.object({
@@ -21,6 +22,7 @@ export const ChangeReport = z.object({
   urlAfter: z.string(),
   networkRequests: z.number().int().nonnegative(),
   domMutations: z.number().int().nonnegative(),
+  focusChanged: z.boolean().default(false),
   settleMs: z.number().nonnegative(),
 });
 export type ChangeReport = z.infer<typeof ChangeReport>;
