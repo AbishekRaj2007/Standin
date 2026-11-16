@@ -471,7 +471,7 @@ Goal: turn event logs into findings. No API calls in this phase.
   description and evidence. *Check:* compiles; one trivial detector passes a test.
 - [x] **5.3 Dead click.** *Check:* fires on the `dead-button` recording, not on clean.
 - [x] **5.4 Repeat click.** *Check:* a recording that triggers it and one that does not.
-- [ ] **5.5 Backtrack and loop.** *Check:* as above.
+- [x] **5.5 Backtrack and loop.** *Check:* as above.
 - [ ] **5.6 Slow load.** Threshold from config, default 3 seconds.
   *Check:* fires on `slow-endpoint`.
 - [ ] **5.7 Errors.** Console errors, failed requests, and steps where nothing changed
