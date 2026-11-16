@@ -16,6 +16,7 @@ import { planCost, runCommand, RUN_DEFAULTS } from '../cli/runCommand.js';
 import { currentFacts, runDoctor, type Check } from '../doctor/index.js';
 import { listPersonas, loadPersona } from '../persona/load.js';
 import { readReport } from '../report/build.js';
+import { reportMarkdownFromDisk, reportPdf } from '../report/export.js';
 import { DEFAULT_MODEL, Effort, readSession, SESSION_FILE } from '../types/index.js';
 
 export const RunRequest = z.object({
@@ -342,6 +343,28 @@ export function createApi(opts: StandinApiOptions) {
     return () => j.listeners.delete(listener);
   }
 
+  /** report.md or report.pdf for a session, made on demand from report.json. */
+  async function exportSession(
+    id: string,
+    format: string,
+  ): Promise<{ body: Buffer; type: string; filename: string }> {
+    if (format !== 'md' && format !== 'pdf') throw new ApiError(400, 'Format must be md or pdf.');
+    const dir = path.resolve(outDir, id);
+    if (!within(outDir, dir) || dir === outDir || !existsSync(path.join(dir, SESSION_FILE)))
+      throw new ApiError(404, 'No such session.');
+    const report = await readReport(dir).catch(() => null);
+    if (!report) throw new ApiError(404, 'This session has no report yet.');
+    const base = `standin-${id}`;
+    if (format === 'md') {
+      return {
+        body: Buffer.from(await reportMarkdownFromDisk(dir, report), 'utf8'),
+        type: 'text/markdown; charset=utf-8',
+        filename: `${base}.md`,
+      };
+    }
+    return { body: await reportPdf(dir, report), type: 'application/pdf', filename: `${base}.pdf` };
+  }
+
   /** A file under runs/ (reports, screenshots); never anything outside it. */
   async function runFile(rel: string): Promise<{ body: Buffer; type: string }> {
     const file = path.resolve(outDir, rel);
@@ -372,6 +395,7 @@ export function createApi(opts: StandinApiOptions) {
     job,
     subscribe,
     runFile,
+    exportSession,
     root,
     outDir,
   };

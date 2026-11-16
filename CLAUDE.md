@@ -31,6 +31,7 @@ pnpm standin doctor       # checks platform, Node, browser and API key
 pnpm zoo                  # serve the fixture app on localhost:4100 (ZOO_DEFECTS=a,b)
 pnpm standin run --url http://localhost:4100 --task "Sign up" --persona rush
 pnpm standin report runs/<session>      # rebuild report.json and report.html, no browser
+pnpm standin report runs/<session> --md --pdf   # also write report.md and report.pdf
 pnpm standin login --url <login page>   # save a test-account login
 pnpm ui                   # web app on http://localhost:4400 (Next.js in web/)
 pnpm score --dry-run      # zoo scoring plan and estimate

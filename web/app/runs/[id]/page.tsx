@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { use, useEffect, useRef, useState } from 'react';
 import { getJson, modelShort, postJson, type JobView } from '@/lib/client';
+import { ExportButtons } from '../../export-buttons';
 
 const STATUS_LABEL: Record<JobView['status'], string> = {
   running: 'Running',
@@ -133,14 +134,17 @@ export default function LiveRunPage({ params }: { params: Promise<{ id: string }
             </button>
           )}
           {(job.status === 'done' || job.status === 'stopped') && job.session && (
-            <a
-              className="btn"
-              href={`/files/${job.session}/report.html`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open report
-            </a>
+            <>
+              <ExportButtons session={job.session} />
+              <a
+                className="btn"
+                href={`/files/${job.session}/report.html`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open report
+              </a>
+            </>
           )}
         </div>
       </div>

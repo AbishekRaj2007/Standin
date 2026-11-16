@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getJson, modelShort, money, when, type SessionSummary } from '@/lib/client';
+import { ExportButtons } from './export-buttons';
 
 export default function SessionsPage() {
   const [sessions, setSessions] = useState<SessionSummary[] | null>(null);
@@ -84,14 +85,12 @@ function SessionRow({ s }: { s: SessionSummary }) {
           {s.findings.minor > 0 && <span className="pill sev-minor">{s.findings.minor} minor</span>}
         </div>
         {s.hasReport ? (
-          <a
-            className="btn ghost"
-            href={`/files/${s.id}/report.html`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Open report
-          </a>
+          <>
+            <ExportButtons session={s.id} compact />
+            <a className="btn" href={`/files/${s.id}/report.html`} target="_blank" rel="noreferrer">
+              Open report
+            </a>
+          </>
         ) : (
           <span className="small muted">No report yet</span>
         )}

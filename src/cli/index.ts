@@ -4,6 +4,7 @@ import { consoleIo } from './confirm.js';
 import { runCommand, RUN_DEFAULTS } from './runCommand.js';
 import { reportCommand } from './reportCommand.js';
 import { buildViewer } from '../viewer/build.js';
+import { exportReport, readReport } from '../report/index.js';
 import { openReport } from './open.js';
 import { findConfig, loadConfigFile, mergeConfig } from './config.js';
 import { DEFAULT_AUTH_FILE, loginCommand } from './login.js';
@@ -135,6 +136,8 @@ export function buildProgram(): Command {
     .option('--slow-load-ms <ms>', 'slow-load threshold', num)
     .option('--bundle', 'inline screenshots so report.html is one shareable file')
     .option('--open', 'open the report when done')
+    .option('--md', 'also write report.md')
+    .option('--pdf', 'also write report.pdf (with screenshots)')
     .action(async (dir: string, o) => {
       let html = '';
       await reportCommand(
@@ -149,6 +152,11 @@ export function buildProgram(): Command {
         },
         consoleIo,
       );
+      if (o.md || o.pdf) {
+        const report = await readReport(dir);
+        for (const f of await exportReport(dir, report, { md: o.md, pdf: o.pdf }))
+          console.log(`Wrote ${f}`);
+      }
       if (o.open && html) openReport(html);
     });
 

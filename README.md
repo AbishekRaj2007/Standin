@@ -57,7 +57,7 @@ pnpm ui        # builds Standin, then serves http://localhost:4400
 ```
 
 - **Sessions:** every past run, newest first, with completion, cost and findings by
-  severity, and a link to each report.
+  severity, a link to each report, and Markdown and PDF downloads.
 - **New run:** app address, task, personas, model and caps, with a live cost estimate.
   Nothing is spent until you press Start.
 - **Live run:** the persona's latest screen and its thinking, streamed as it happens.
@@ -96,6 +96,9 @@ Then `pnpm standin run`. Flags override the file.
   data; it runs before every run.
 - **Rebuild a report** from saved events, with no browser and no model:
   `pnpm standin report runs/<session>`. Add `--bundle` for one shareable HTML file.
+- **Export** a report as Markdown or PDF: `pnpm standin report runs/<session> --md --pdf`
+  writes `report.md` and `report.pdf` (with the key screenshots) into the session folder.
+  In the web app, every session and finished run has Markdown and PDF download buttons.
 
 Only test apps you own or have permission to test. The browser is confined to localhost
 and the hosts you list; anything else is blocked and recorded.
