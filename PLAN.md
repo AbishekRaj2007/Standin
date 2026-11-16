@@ -559,7 +559,7 @@ Goal: numbers that say how good the tool is. This phase spends the most API mone
   and stores sessions under `scores/<date>/`. Before starting it prints the number of
   runs and an estimated cost from Phase 3's measured cost per run, and asks to
   continue. *Check:* a dry run prints the plan and exits.
-- [ ] **8.3 Matching.** Match findings to planted defects using the manifest (page
+- [x] **8.3 Matching.** Match findings to planted defects using the manifest (page
   and expected signals). *Check:* unit tests on saved sessions.
 - [ ] **8.4 Metrics.** Recall per defect and overall, false positives on the clean
   build, give-up rate per persona, clean against defective. Written to
