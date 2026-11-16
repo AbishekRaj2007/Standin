@@ -1,17 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { apiKeyProblem, capMessage, reachProblem, targetProblem } from './guards.js';
+import {
+  apiKeyProblem,
+  capMessage,
+  isRemoteTarget,
+  reachProblem,
+  targetProblem,
+} from './guards.js';
 
 const oneLine = (s: string | null) => expect(s).not.toMatch(/\n/);
 
 describe('9.3 guard rails', () => {
-  it('a non-localhost URL off the allowlist says how to allow it', () => {
-    const m = targetProblem('https://staging.example.com/app', []);
-    expect(m).toMatch(/staging\.example\.com is not localhost and not on the allowlist/);
-    expect(m).toMatch(/--allow staging\.example\.com/);
-    oneLine(m);
-    expect(targetProblem('https://staging.example.com/app', ['staging.example.com'])).toBeNull();
+  it('any http(s) address can be tested; other input is explained', () => {
+    expect(targetProblem('https://gremlo.vercel.app/', [])).toBeNull();
     expect(targetProblem('http://localhost:3000', [])).toBeNull();
     expect(targetProblem('not a url', [])).toMatch(/is not a URL/);
+    const m = targetProblem('file:///etc/passwd', []);
+    expect(m).toMatch(/Only http and https/);
+    oneLine(m);
+    expect(isRemoteTarget('https://gremlo.vercel.app')).toBe(true);
+    expect(isRemoteTarget('http://localhost:3000')).toBe(false);
   });
 
   it('a missing API key', () => {

@@ -79,7 +79,7 @@ export default defineConfig({
   tasks: ['Sign up and create your first project'],
   personas: ['rush', 'asha', 'signal'],
   runs: 2,
-  allowedOrigins: [], // add 'staging.example.com' to test a non-localhost host
+  allowedOrigins: [], // extra sites the personas may navigate to, e.g. a login site
   maxSteps: 40,
   maxCostUsd: 2,
   model: 'claude-opus-5-5',
@@ -100,8 +100,12 @@ Then `pnpm standin run`. Flags override the file.
   writes `report.md` and `report.pdf` (with the key screenshots) into the session folder.
   In the web app, every session and finished run has Markdown and PDF download buttons.
 
-Only test apps you own or have permission to test. The browser is confined to localhost
-and the hosts you list; anything else is blocked and recorded.
+**Any address can be tested**: localhost, staging or a deployed site. The site you enter is
+allowed automatically, and pages load their fonts, scripts and APIs from anywhere. The
+personas stay on that site: if they would navigate to another website, it is blocked and
+recorded. List extra sites in `allowedOrigins` (for example a separate login site). Only
+test sites you own or have permission to test; for a non-local site the web app asks you
+to confirm, because the personas create real accounts and submit real forms.
 
 ## Data after a run
 

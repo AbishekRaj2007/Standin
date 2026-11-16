@@ -42,6 +42,7 @@ export async function executeRun(o: ExecuteRunOptions): Promise<RunResult> {
   const opened = await openSession({
     device: p.device,
     allowedOrigins: o.allowedOrigins,
+    target: o.url,
     headless: o.headless,
     ...(o.browser ? { browser: o.browser } : {}),
     ...(o.storageState ? { storageState: o.storageState } : {}),

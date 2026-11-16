@@ -19,7 +19,14 @@ import { WriteUpBatch } from '../report/writeups.js';
 import { buildViewer } from '../viewer/build.js';
 import { cleanupRawData, exportReport, formatBytes } from '../report/index.js';
 import { openReport } from './open.js';
-import { apiKeyProblem, capMessage, reachProblem, targetProblem } from './guards.js';
+import {
+  apiKeyProblem,
+  capMessage,
+  isRemoteTarget,
+  PERMISSION_NOTICE,
+  reachProblem,
+  targetProblem,
+} from './guards.js';
 import { withReset } from './reset.js';
 
 export interface RunCommandOptions {
@@ -122,6 +129,7 @@ export async function runCommand(
       `At most $${plan.maxUsd.toFixed(2)} in total (step cap ${opts.maxSteps}, ` +
       `cost cap $${opts.maxCost.toFixed(2)} per run); usually much less.`,
   );
+  if (isRemoteTarget(opts.url)) io.out(`Testing ${new URL(opts.url).host}. ${PERMISSION_NOTICE}`);
   if (!opts.yes && !(await io.confirm('Continue?'))) {
     io.out('Not started.');
     return null;

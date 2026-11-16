@@ -6,6 +6,8 @@ import { BrowserSession } from './session.js';
 export interface OpenOptions {
   device: DeviceProfile;
   allowedOrigins?: readonly string[];
+  /** The URL under test: its site is always allowed for navigation. */
+  target?: string;
   headless?: boolean;
   tracing?: boolean;
   storageState?: string;

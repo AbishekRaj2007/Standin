@@ -1,23 +1,37 @@
-import { isAllowedUrl } from '../browser/allowlist.js';
+import { isLocalHost } from '../browser/allowlist.js';
 import { credentialSource } from '../doctor/facts.js';
 import type { RunOutcome } from '../types/index.js';
 
 /** One-line explanations for the ways a run cannot start or stops early (PLAN.md 9.3). */
 
-export function targetProblem(url: string, allowedOrigins: readonly string[]): string | null {
+/**
+ * Any http(s) address can be tested; the site entered is allowed automatically
+ * (CLAUDE.md rule 4). The second argument is kept for callers that still pass
+ * their allowlist.
+ */
+export function targetProblem(url: string, _allowedOrigins: readonly string[] = []): string | null {
   let parsed: URL;
   try {
     parsed = new URL(url);
   } catch {
-    return `"${url}" is not a URL. Pass the full address, for example http://localhost:3000.`;
+    return `"${url}" is not a URL. Pass the full address, for example https://example.com or http://localhost:3000.`;
   }
-  if (isAllowedUrl(url, allowedOrigins)) return null;
-  return (
-    `${parsed.host} is not localhost and not on the allowlist. To test it, add "${parsed.host}" ` +
-    `to allowedOrigins in standin.config or pass --allow ${parsed.host}. ` +
-    'Only test apps you own or have permission to test.'
-  );
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:')
+    return `Only http and https addresses can be tested, not ${parsed.protocol}`;
+  return null;
 }
+
+/** True for a target that is not on this machine: it gets a permission reminder. */
+export function isRemoteTarget(url: string): boolean {
+  try {
+    return !isLocalHost(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+export const PERMISSION_NOTICE =
+  'Only test sites you own or have permission to test: the personas create real accounts and submit real forms there.';
 
 /** Accepts what the SDK accepts: an API key, an auth token, or an `ant auth login` profile. */
 export function apiKeyProblem(

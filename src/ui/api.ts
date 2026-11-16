@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { KNOWN_MODELS } from '../agent/claude.js';
 import { findConfig, loadConfigFile } from '../cli/config.js';
 import type { Io } from '../cli/confirm.js';
-import { apiKeyProblem, reachProblem, targetProblem } from '../cli/guards.js';
+import { apiKeyProblem, isRemoteTarget, reachProblem, targetProblem } from '../cli/guards.js';
 import { planCost, runCommand, RUN_DEFAULTS } from '../cli/runCommand.js';
 import { currentFacts, runDoctor, type Check } from '../doctor/index.js';
 import { listPersonas, loadPersona } from '../persona/load.js';
@@ -34,6 +34,8 @@ export const RunRequest = z.object({
   writeUps: z.boolean().default(true),
   headed: z.boolean().default(false),
   keepRaw: z.boolean().default(false),
+  /** Required for a site that is not on this machine. */
+  permission: z.boolean().default(false),
 });
 export type RunRequest = z.infer<typeof RunRequest>;
 
@@ -223,6 +225,11 @@ export function createApi(opts: StandinApiOptions) {
       throw new ApiError(400, `${i?.path.join('.') || 'request'}: ${i?.message}`);
     }
     if (running()) throw new ApiError(409, 'A run is already in progress. Runs go one at a time.');
+    if (isRemoteTarget(r.data.url) && !r.data.permission)
+      throw new ApiError(
+        400,
+        `Confirm you own ${new URL(r.data.url).host} or have permission to test it.`,
+      );
     const facts = currentFacts();
     const problem =
       targetProblem(r.data.url, r.data.allowedOrigins) ??

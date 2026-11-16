@@ -74,8 +74,12 @@ These are the product. A change that violates one makes the personas behave like
 3. **The action set is what a hand can do**: click, type, scroll, back, wait,
    read_closely, give_up, done. No URL entry, no script evaluation on the persona's
    behalf.
-4. **The browser stays on allowlisted origins.** Localhost by default; other hosts
-   only from the user's config. Block and record anything else.
+4. **The browser stays on the site under test.** Any http(s) address can be tested, and
+   its site is allowed automatically; navigation elsewhere is allowed only to localhost and
+   hosts in the user's config, and anything else is blocked and recorded. Page resources
+   (scripts, fonts, API calls) may load from any http(s) host. A non-local site needs the
+   user's confirmation of permission. (Changed 2026-11-16 at the owner's request; see
+   Decisions in `PLAN.md`.)
 5. **`events.jsonl` is the source of truth.** It is append-only, one line per step.
    Signals, reports and the viewer are derived from it and must be rebuildable
    without re-running the browser or the model.

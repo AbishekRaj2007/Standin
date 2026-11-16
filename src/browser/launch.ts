@@ -1,12 +1,14 @@
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import type { DeviceProfile } from '../types/index.js';
-import { isAllowedUrl } from './allowlist.js';
+import { isAllowedNavigation, isAllowedResource } from './allowlist.js';
 import { CHANGE_INIT_SCRIPT } from './change.js';
 
 export interface LaunchOptions {
   device: DeviceProfile;
   headless?: boolean;
   allowedOrigins?: readonly string[];
+  /** The URL under test: its site is always allowed for navigation. */
+  target?: string;
   onBlocked?: (url: string) => void;
   tracing?: boolean;
   storageState?: string;
@@ -35,8 +37,15 @@ export async function launch(opts: LaunchOptions): Promise<Launched> {
   });
   await context.addInitScript(CHANGE_INIT_SCRIPT);
   await context.route('**/*', (route) => {
-    const url = route.request().url();
-    if (isAllowedUrl(url, opts.allowedOrigins)) return route.continue();
+    const req = route.request();
+    const url = req.url();
+    const ok = req.isNavigationRequest()
+      ? isAllowedNavigation(url, {
+          ...(opts.allowedOrigins ? { allowed: opts.allowedOrigins } : {}),
+          ...(opts.target ? { target: opts.target } : {}),
+        })
+      : isAllowedResource(url);
+    if (ok) return route.continue();
     opts.onBlocked?.(url);
     return route.abort('blockedbyclient');
   });

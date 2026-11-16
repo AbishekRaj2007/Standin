@@ -59,11 +59,11 @@ it('9.2 standin login saves storage state that later runs load (zoo with a login
   }
 });
 
-it('9.2 refuses a URL that is not on the allowlist', async () => {
+it('9.2 refuses something that is not an http(s) address', async () => {
   await expect(
     loginCommand(
-      { url: 'https://example.com', headless: true },
+      { url: 'file:///etc/passwd', headless: true },
       { out: () => {}, err: () => {}, confirm: async () => false },
     ),
-  ).rejects.toThrow(/not on the allowlist/);
+  ).rejects.toThrow(/Only http and https/);
 });

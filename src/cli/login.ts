@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Page } from 'playwright';
-import { isAllowedUrl } from '../browser/allowlist.js';
+import { targetProblem } from './guards.js';
 import type { Io } from './confirm.js';
 
 export const DEFAULT_AUTH_FILE = path.join('.standin', 'auth.json');
@@ -33,11 +33,8 @@ async function pressEnter(): Promise<void> {
  * Standin never sees or types the password.
  */
 export async function loginCommand(opts: LoginOptions, io: Io): Promise<string> {
-  if (!isAllowedUrl(opts.url, opts.allowedOrigins)) {
-    throw new Error(
-      `${opts.url} is not on the allowlist. Add its host to allowedOrigins in standin.config or pass --allow.`,
-    );
-  }
+  const problem = targetProblem(opts.url);
+  if (problem) throw new Error(problem);
   const out = path.resolve(opts.out ?? DEFAULT_AUTH_FILE);
   const browser = await chromium.launch({ headless: opts.headless ?? false });
   try {

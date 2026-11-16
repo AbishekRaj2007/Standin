@@ -28,9 +28,22 @@ interface Form {
   writeUps: boolean;
   headed: boolean;
   keepRaw: boolean;
+  permission: boolean;
 }
 
 const EFFORTS = ['low', 'medium', 'high'];
+
+/** The host of a target that is not on this machine, or null. */
+function remoteHost(url: string): string | null {
+  try {
+    const h = new URL(url).hostname;
+    const local =
+      ['localhost', '127.0.0.1', '[::1]', '::1'].includes(h) || h.endsWith('.localhost');
+    return local ? null : new URL(url).host;
+  } catch {
+    return null;
+  }
+}
 
 export default function NewRunPage() {
   const router = useRouter();
@@ -59,6 +72,7 @@ export default function NewRunPage() {
           writeUps: true,
           headed: false,
           keepRaw: m.defaults.keepRawData,
+          permission: false,
         });
       })
       .catch((e: Error) => setError(e.message));
@@ -94,6 +108,8 @@ export default function NewRunPage() {
       out.push('The app address must start with http:// or https://.');
     if (!form.task.trim()) out.push('Describe the task the personas should try.');
     if (form.personas.length === 0) out.push('Pick at least one persona.');
+    if (remoteHost(form.url) && !form.permission)
+      out.push('Confirm you own this site or have permission to test it.');
     return out;
   }, [form]);
 
@@ -120,6 +136,7 @@ export default function NewRunPage() {
         writeUps: form.writeUps,
         headed: form.headed,
         keepRaw: form.keepRaw,
+        permission: form.permission,
       });
       router.push(`/runs/${job.id}`);
     } catch (e) {
@@ -170,10 +187,23 @@ export default function NewRunPage() {
               placeholder="http://localhost:3000"
             />
             <small>
-              Your app must be running. Localhost works out of the box; other hosts must be allowed
-              below. Only test apps you own or may test.
+              Any address works: your localhost app, a staging site or a deployed site. The personas
+              stay on this site; links to other websites are blocked and recorded.
             </small>
           </label>
+          {remoteHost(form.url) && (
+            <label className="check permission">
+              <input
+                type="checkbox"
+                checked={form.permission}
+                onChange={(e) => set('permission', e.target.checked)}
+              />
+              <span>
+                I own <strong>{remoteHost(form.url)}</strong> or have permission to test it. The
+                personas will create real accounts and submit real forms there.
+              </span>
+            </label>
+          )}
 
           <label className="field">
             <span>Task</span>
@@ -285,7 +315,10 @@ export default function NewRunPage() {
                 onChange={(e) => set('allowedOrigins', e.target.value)}
                 placeholder="staging.example.com"
               />
-              <small>Comma-separated. Anything else the browser tries to open is blocked.</small>
+              <small>
+                Comma-separated. Extra sites the personas may open, such as a separate login site.
+                Images, fonts and scripts load from anywhere without listing them.
+              </small>
             </label>
             <label className="field">
               <span>Saved login</span>

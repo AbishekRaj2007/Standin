@@ -704,3 +704,14 @@ code {
   font-size: 12.5px;
   margin: 4px 0 0 24px;
 }
+
+.check.permission {
+  align-items: flex-start;
+  background: var(--major-soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+.check.permission input {
+  margin-top: 3px;
+}
