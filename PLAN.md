@@ -433,7 +433,7 @@ Goal: three personas that behave differently because the harness makes them.
   coarse sense of remaining patience (fine, getting restless, about to leave), and
   ends the run as "gave up: out of patience" at zero.
   *Check:* unit test, a run with a tiny budget ends that way.
-- [ ] **4.4 Downscaled sight.** Resize the screenshot by the persona's scale before
+- [x] **4.4 Downscaled sight.** Resize the screenshot by the persona's scale before
   sending it. Full resolution is still saved to `shots/`.
   *Check:* unit test on image dimensions.
 - [ ] **4.5 `read_closely`.** The action returns a full-resolution crop on the next
