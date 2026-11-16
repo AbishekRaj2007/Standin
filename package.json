@@ -29,5 +29,6 @@
   "dependencies": {
     "commander": "^15.1.0",
     "zod": "^4.6.7"
-  }
+  },
+  "packageManager": "pnpm@9.15.9"
 }
