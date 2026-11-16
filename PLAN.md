@@ -391,7 +391,7 @@ Goal: the first real run. No persona limits yet; this phase proves the loop.
   `StepModel` type so that unit tests can pass in a fake.
   *Check:* unit tests with a mocked SDK client; a fake `StepModel` exists for later
   tests.
-- [ ] **3.3 Prompts.** `src/agent/prompts/system.md` (who you are, the task, the
+- [x] **3.3 Prompts.** `src/agent/prompts/system.md` (who you are, the task, the
   action set, think-aloud rules) and `step.md` (notes so far, last expectation, what
   the harness says changed). Nothing volatile before the cache breakpoint.
   *Check:* unit test, two builds of the system prompt are byte-identical.
