@@ -322,7 +322,7 @@ Goal: a small app to test against, with every defect in A7 switchable.
 - [x] **1.4 Implement the eight defects** from A7, one at a time, each changing only
   what its row describes. *Check:* each is visible by hand when switched on, and the
   clean build is unchanged when it is off.
-- [ ] **1.5 Defect manifest.** `fixtures/zoo/defects.json`: for each defect its ID,
+- [x] **1.5 Defect manifest.** `fixtures/zoo/defects.json`: for each defect its ID,
   the page it lives on, the task it affects, the signals expected to catch it, and
   the personas expected to hit it. *Check:* validates against a zod schema.
 - [ ] **1.6 Scripted smoke test.** A Playwright script (`pnpm test:e2e`, separate from
