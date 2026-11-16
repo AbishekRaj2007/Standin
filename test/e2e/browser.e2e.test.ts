@@ -126,6 +126,11 @@ describe('2.5 change detection', () => {
     await withZoo([], desktop, async (o, zoo) => {
       await o.session.goto(zoo.url + '/signup');
       expect((await clickAt(o, '#name')).change?.kind).toBe('focus');
+      expect((await o.session.act({ type: 'type', text: 'Al', submit: false })).change?.kind).toBe(
+        'input',
+      );
+      // Clicking a button after a field is not a focus change.
+      expect((await clickAt(o, 'h1')).change?.kind).toBe('none');
     });
   });
   it('a working link reports navigation', async () => {

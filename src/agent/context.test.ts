@@ -43,6 +43,7 @@ describe('prompts', () => {
         networkRequests: 0,
         domMutations: 0,
         focusChanged: false,
+        inputChanged: false,
         settleMs: 500,
       },
       patience: 'restless',

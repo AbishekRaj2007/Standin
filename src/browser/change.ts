@@ -29,10 +29,12 @@ export function classifyChange(c: {
   networkRequests: number;
   domMutations: number;
   focusChanged?: boolean;
+  inputChanged?: boolean;
 }): ChangeKind {
   if (c.navigated) return 'navigation';
   if (c.networkRequests > 0) return 'network';
   if (c.domMutations > 0) return 'dom';
+  if (c.inputChanged) return 'input';
   if (c.focusChanged) return 'focus';
   return 'none';
 }
@@ -64,4 +66,16 @@ export async function focusSignature(page: Page): Promise<string> {
       return `${el.tagName}:${el.id}:${all.indexOf(el)}`;
     })
     .catch(() => 'unknown');
+}
+
+/** Value of the focused field, to see whether typing landed anywhere. */
+export async function focusedValue(page: Page): Promise<string | null> {
+  return page
+    .evaluate(() => {
+      const el = document.activeElement as HTMLInputElement | HTMLElement | null;
+      if (!el || el === document.body) return null;
+      if ('value' in el && typeof el.value === 'string') return el.value;
+      return el.isContentEditable ? el.textContent : null;
+    })
+    .catch(() => null);
 }

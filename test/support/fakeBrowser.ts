@@ -59,6 +59,7 @@ export class FakeBrowser implements BrowserDriver {
               networkRequests: kind === 'network' ? 1 : 0,
               domMutations: kind === 'dom' ? 3 : 0,
               focusChanged: kind === 'focus',
+              inputChanged: kind === 'input',
               settleMs: 100,
             },
       element: null,
