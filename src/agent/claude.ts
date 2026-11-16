@@ -288,3 +288,24 @@ export function formatUsage(u: Usage, model: string): string {
     `cache_read=${u.cacheReadTokens} cache_write=${u.cacheWriteTokens} $${u.costUsd.toFixed(4)}`
   );
 }
+
+// ---------- estimates ----------
+
+/**
+ * Rough per-step cost before any run has been measured. Assumptions, stated so
+ * they can be replaced by measured numbers (PLAN.md 8.2): about 1,500 cached
+ * system tokens, an image of roughly width*height/750 tokens, 300 tokens of step
+ * text, and 1,500 output tokens including thinking at medium effort.
+ */
+export function estimateStepCostUsd(
+  model: string,
+  shot: { width: number; height: number },
+): number {
+  const imageTokens = Math.ceil((shot.width * shot.height) / 750);
+  return costUsd(model, {
+    inputTokens: imageTokens + 300,
+    cacheReadTokens: 1500,
+    cacheWriteTokens: 0,
+    outputTokens: 1500,
+  });
+}
