@@ -276,7 +276,7 @@ Goal: an empty but working TypeScript project with the shared data shapes define
   tsx). `.gitignore` covers `node_modules`, `dist`, `runs/`, `.env`,
   `standin.config.*`. Add `.env.example` with `ANTHROPIC_API_KEY=`. Run `git init`.
   *Check:* `pnpm build` and `pnpm lint` succeed on an empty `src/index.ts`.
-- [ ] **0.2 Create the folder layout** from A6, each folder with an `index.ts`.
+- [x] **0.2 Create the folder layout** from A6, each folder with an `index.ts`.
   *Check:* the tree matches A6.
 - [ ] **0.3 CLI skeleton.** `src/cli/index.ts` with commander: commands `run`,
   `report`, `score`, `doctor`, each printing "not implemented".
