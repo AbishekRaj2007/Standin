@@ -478,7 +478,7 @@ Goal: turn event logs into findings. No API calls in this phase.
   after a form submit. *Check:* fires on `silent-form-error`.
 - [x] **5.8 Small tap target.** Mobile profiles only. *Check:* fires on
   `tiny-tap-target` for Signal, not for desktop personas.
-- [ ] **5.9 Close reads.** Three or more `read_closely` actions on one URL.
+- [x] **5.9 Close reads.** Three or more `read_closely` actions on one URL.
   *Check:* a recording that triggers it and one that does not.
 - [ ] **5.10 Persona-reported signals.** Expectation mismatch, unknown term, gave up.
   *Check:* each against a recording.
