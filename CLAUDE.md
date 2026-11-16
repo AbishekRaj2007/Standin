@@ -131,4 +131,4 @@ These are the product. A change that violates one makes the personas behave like
 
 ## Current state
 
-Phases 0-2 are built (scaffold, zoo, browser layer). Next task: 3.1 in `PLAN.md`.
+Phases 0-5 are built without API calls. Tasks that spend API money (3.6 check, 3.7, 4.9 check, 4.10) and 5.1 (real recordings) are open. `test/recordings/` holds scripted recordings until real ones exist.

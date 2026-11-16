@@ -482,7 +482,7 @@ Goal: turn event logs into findings. No API calls in this phase.
   *Check:* a recording that triggers it and one that does not.
 - [x] **5.10 Persona-reported signals.** Expectation mismatch, unknown term, gave up.
   *Check:* each against a recording.
-- [ ] **5.11 Run all detectors.** `detectAll(events)` returns signals sorted by step,
+- [x] **5.11 Run all detectors.** `detectAll(events)` returns signals sorted by step,
   and marks steps where a harness signal and a persona signal coincide.
   *Check:* unit test on a recording with both.
 
