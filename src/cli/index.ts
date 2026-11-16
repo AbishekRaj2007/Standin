@@ -1,11 +1,11 @@
 import { Command } from 'commander';
 import { currentFacts, formatChecks, runDoctor } from '../doctor/index.js';
-import { Effort } from '../types/index.js';
 import { consoleIo } from './confirm.js';
 import { runCommand, RUN_DEFAULTS } from './runCommand.js';
 import { reportCommand } from './reportCommand.js';
 import { buildViewer } from '../viewer/build.js';
 import { openReport } from './open.js';
+import { findConfig, loadConfigFile, mergeConfig } from './config.js';
 
 const num = (v: string) => {
   const n = Number(v);
@@ -25,17 +25,19 @@ export function buildProgram(): Command {
   program
     .command('run')
     .description('run personas against a web app (calls the Claude API and costs money)')
-    .requiredOption('--url <url>', 'the app to test')
-    .requiredOption('--task <task>', 'what the persona should try to do')
+    .option('--config <file>', 'config file (default: standin.config.* in this folder)')
+    .option('--url <url>', 'the app to test')
+    .option('--task <task>', 'what the persona should try to do (repeatable)', list)
     .option('--persona <names>', 'persona names or YAML paths, comma-separated', list)
-    .option('--runs <n>', 'runs per persona', num, RUN_DEFAULTS.runs)
+    .option('--runs <n>', 'runs per persona', num)
     .option('--seed <n>', 'seed for trait variation', (v) => Number.parseInt(v, 10))
-    .option('--max-steps <n>', 'step cap per run', num, RUN_DEFAULTS.maxSteps)
-    .option('--max-cost <usd>', 'cost cap per run in USD', num, RUN_DEFAULTS.maxCost)
-    .option('--model <id>', 'Claude model', RUN_DEFAULTS.model)
-    .option('--effort <level>', 'low, medium, high, xhigh or max', RUN_DEFAULTS.effort)
-    .option('--allow <origins>', 'extra allowed origins or hosts, comma-separated', list, [])
-    .option('--out <dir>', 'run output directory', RUN_DEFAULTS.outDir)
+    .option('--max-steps <n>', 'step cap per run (default 40)', num)
+    .option('--max-cost <usd>', 'cost cap per run in USD (default 2)', num)
+    .option('--model <id>', `Claude model (default ${RUN_DEFAULTS.model})`)
+    .option('--effort <level>', 'low, medium, high, xhigh or max (default medium)')
+    .option('--allow <origins>', 'extra allowed origins or hosts, comma-separated', list)
+    .option('--out <dir>', 'run output directory (default runs)')
+    .option('--storage-state <file>', 'saved login from standin login')
     .option('--headed', 'show the browser window')
     .option('--allow-sleep', 'do not keep a Mac awake during the run')
     .option('--slow-load-ms <ms>', 'slow-load threshold for findings', num)
@@ -44,29 +46,63 @@ export function buildProgram(): Command {
     .option('--no-open', 'do not open the report when the session ends')
     .option('-y, --yes', 'skip the cost confirmation')
     .action(async (o) => {
-      const r = await runCommand(
-        {
+      let config;
+      try {
+        const file = findConfig(process.cwd(), o.config);
+        config = mergeConfig(file ? await loadConfigFile(file) : {}, {
           url: o.url,
-          task: o.task,
-          personas: o.persona?.length ? o.persona : [RUN_DEFAULTS.persona],
+          tasks: o.task,
+          personas: o.persona,
           runs: o.runs,
           seed: o.seed,
           maxSteps: o.maxSteps,
-          maxCost: o.maxCost,
+          maxCostUsd: o.maxCost,
           model: o.model,
-          effort: Effort.parse(o.effort),
-          outDir: o.out,
+          effort: o.effort,
           allowedOrigins: o.allow,
-          yes: Boolean(o.yes),
-          headless: !o.headed,
-          allowSleep: Boolean(o.allowSleep),
-          writeUps: o.writeups !== false,
-          ...(o.slowLoadMs ? { slowLoadMs: o.slowLoadMs } : {}),
-          viewer: { bundle: Boolean(o.bundle), open: o.open !== false },
-        },
-        consoleIo,
-      );
-      if (!r) process.exitCode = 1;
+          outDir: o.out,
+          storageState: o.storageState,
+          slowLoadMs: o.slowLoadMs,
+          headless: o.headed ? false : undefined,
+          allowSleep: o.allowSleep ? true : undefined,
+          bundle: o.bundle ? true : undefined,
+          open: o.open === false ? false : undefined,
+        });
+      } catch (err) {
+        console.error((err as Error).message);
+        process.exitCode = 1;
+        return;
+      }
+      for (const task of config.tasks) {
+        const r = await runCommand(
+          {
+            url: config.url,
+            task,
+            personas: config.personas,
+            runs: config.runs,
+            seed: config.seed,
+            maxSteps: config.maxSteps,
+            maxCost: config.maxCostUsd,
+            model: config.model,
+            effort: config.effort,
+            outDir: config.outDir,
+            allowedOrigins: config.allowedOrigins,
+            yes: Boolean(o.yes),
+            headless: config.headless,
+            allowSleep: config.allowSleep,
+            writeUps: o.writeups !== false,
+            slowLoadMs: config.slowLoadMs,
+            ...(config.storageState ? { storageState: config.storageState } : {}),
+            ...(config.reset ? { reset: config.reset } : {}),
+            viewer: { bundle: config.bundle, open: config.open },
+          },
+          consoleIo,
+        );
+        if (!r) {
+          process.exitCode = 1;
+          return;
+        }
+      }
     });
 
   program

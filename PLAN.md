@@ -586,7 +586,7 @@ from one command.
 Goal: a stranger can install it and get a report on their own app, on macOS, Linux or
 Windows.
 
-- [ ] **9.1 Config file.** `standin.config.ts`: url, tasks, personas, runs, allowed
+- [x] **9.1 Config file.** `standin.config.ts`: url, tasks, personas, runs, allowed
   origins, caps, model. Flags override it. *Check:* unit tests on merging.
 - [ ] **9.2 Login.** `standin login` opens a visible browser for the developer to log
   in with a test account, then saves Playwright storage state to a gitignored file

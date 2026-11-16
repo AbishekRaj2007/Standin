@@ -37,6 +37,8 @@ export interface RunCommandOptions {
   storageState?: string;
   /** One extra Claude call per session for finding write-ups (PLAN.md 6.5). */
   writeUps?: boolean;
+  /** Shell command run before each run so every run starts from the same data (PLAN.md 9.4). */
+  reset?: string;
   /** report.html options (PLAN.md 7.7, 7.8). */
   viewer?: { bundle: boolean; open: boolean };
 }
