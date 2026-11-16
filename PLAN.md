@@ -480,7 +480,7 @@ Goal: turn event logs into findings. No API calls in this phase.
   `tiny-tap-target` for Signal, not for desktop personas.
 - [x] **5.9 Close reads.** Three or more `read_closely` actions on one URL.
   *Check:* a recording that triggers it and one that does not.
-- [ ] **5.10 Persona-reported signals.** Expectation mismatch, unknown term, gave up.
+- [x] **5.10 Persona-reported signals.** Expectation mismatch, unknown term, gave up.
   *Check:* each against a recording.
 - [ ] **5.11 Run all detectors.** `detectAll(events)` returns signals sorted by step,
   and marks steps where a harness signal and a persona signal coincide.
