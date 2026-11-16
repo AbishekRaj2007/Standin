@@ -419,7 +419,7 @@ run is known.
 
 Goal: three personas that behave differently because the harness makes them.
 
-- [ ] **4.1 Persona files.** `personas/rush.yaml`, `asha.yaml`, `signal.yaml` with:
+- [x] **4.1 Persona files.** `personas/rush.yaml`, `asha.yaml`, `signal.yaml` with:
   description, device profile, throttle profile, patience budget (seconds), reading
   speed (words per minute), screenshot scale, notes cap, unknown concepts, voice.
   A loader validates them. *Check:* unit test loads all three.
