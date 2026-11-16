@@ -440,7 +440,7 @@ Goal: three personas that behave differently because the harness makes them.
   step and charges reading time for the words in that region (word count taken from
   the DOM by the harness, never shown to the persona).
   *Check:* e2e test against the zoo.
-- [ ] **4.6 Capped notes.** The persona's `notes` output replaces the previous notes
+- [x] **4.6 Capped notes.** The persona's `notes` output replaces the previous notes
   and is truncated to the cap. No other history is sent.
   *Check:* unit test, the request never contains earlier screenshots.
 - [ ] **4.7 Expectation check.** Each step receives the previous expectation and the
