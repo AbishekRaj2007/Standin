@@ -142,7 +142,7 @@ These are the product. A change that violates one makes the personas behave like
 All code for phases 0 to 9 is built and tested without API calls (`pnpm test`,
 `pnpm test:e2e`). Open in `PLAN.md`:
 
-- Tasks that spend API money and need credentials plus a go-ahead: 4.9 check, 4.10, 6.5 check, 6.8, 8.5, 8.6, 8.7, 9.6.
+- Tasks that spend API money and need credentials plus a go-ahead: 4.10, 6.5 check, 6.8, 8.5, 8.6, 8.7, 9.6.
 - 5.1: `test/recordings/` holds scripted stand-ins until real Phase 4 recordings exist.
 - 7.8 and 9.2: manual checks (a real `standin run` opening the report; a person logging
   in through `standin login`).
