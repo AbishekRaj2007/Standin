@@ -290,7 +290,7 @@ Goal: an empty but working TypeScript project with the shared data shapes define
   `readEvents(runDir)`, both validating with the schema. Append-only.
   *Check:* a test writes three events, reads them back equal, and a corrupt line
   raises a clear error naming the line number.
-- [ ] **0.6 Run directory helper.** Creates `runs/<timestamp>-<persona>-<n>/` with
+- [x] **0.6 Run directory helper.** Creates `runs/<timestamp>-<persona>-<n>/` with
   `shots/`. *Check:* unit test with a temporary directory.
 - [ ] **0.7 CI on three platforms.** GitHub Actions running `pnpm build`, `pnpm lint`
   and `pnpm test` on `macos-latest`, `ubuntu-latest` and `windows-latest`.
