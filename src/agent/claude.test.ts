@@ -14,6 +14,24 @@ import { FakeStepModel } from './fakeModel.js';
 
 const schema = z.object({ answer: z.string() });
 
+describe('refusal fallback', () => {
+  const req = { system: 'S', images: [], text: 't' };
+  it('is sent to Opus 5.5 and Sonnet 5.5 but not to Haiku 5.5, which has none', () => {
+    for (const [model, expected] of [
+      ['claude-opus-5-5', true],
+      ['claude-sonnet-5-5', true],
+      ['claude-haiku-5-5', false],
+    ] as const) {
+      const p = buildParams({ model, effort: 'medium', schema }, req) as unknown as Record<
+        string,
+        unknown
+      >;
+      expect('fallbacks' in p, model).toBe(expected);
+      expect('betas' in p, model).toBe(expected);
+    }
+  });
+});
+
 function fakeClient(message: Partial<Anthropic.Beta.BetaMessage> | Error) {
   const stream = vi.fn(() => ({
     finalMessage: async () => {

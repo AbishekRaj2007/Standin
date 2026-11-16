@@ -202,6 +202,15 @@ export interface ClaudeOptions {
   onUsage?: (u: Usage, model: string) => void;
 }
 
+/**
+ * Server-side refusal fallback exists for Fable, Opus 5 / 5.5 and Sonnet 5.5;
+ * Haiku 5.5 has none (claude-api docs, Migrating to Claude Haiku 5.5), so the
+ * parameter is left off there rather than risk a 400.
+ */
+export function supportsRefusalFallback(model: string): boolean {
+  return /^claude-(fable|mythos)-5|^claude-opus-5|^claude-sonnet-5-5/.test(model);
+}
+
 type StreamParams = Parameters<Anthropic['beta']['messages']['stream']>[0];
 
 export function buildParams(opts: ClaudeOptions, req: ModelRequest): StreamParams {
@@ -212,7 +221,7 @@ export function buildParams(opts: ClaudeOptions, req: ModelRequest): StreamParam
     })),
     { type: 'text', text: req.text },
   ];
-  const fallback = opts.refusalFallback ?? true;
+  const fallback = (opts.refusalFallback ?? true) && supportsRefusalFallback(opts.model);
   return {
     model: opts.model,
     max_tokens: opts.maxTokens ?? 16000,
