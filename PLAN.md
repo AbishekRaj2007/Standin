@@ -286,7 +286,7 @@ Goal: an empty but working TypeScript project with the shared data shapes define
   give_up, done), `StepOutput` (A4 step 3), `Measurements`, `Event`, `Persona`,
   `Config`, `Finding`.
   *Check:* unit tests parse one valid and one invalid sample of each.
-- [ ] **0.5 Event log.** `src/types/eventLog.ts`: `appendEvent(runDir, event)` and
+- [x] **0.5 Event log.** `src/types/eventLog.ts`: `appendEvent(runDir, event)` and
   `readEvents(runDir)`, both validating with the schema. Append-only.
   *Check:* a test writes three events, reads them back equal, and a corrupt line
   raises a clear error naming the line number.

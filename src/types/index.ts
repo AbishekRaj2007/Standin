@@ -5,3 +5,4 @@ export * from './persona.js';
 export * from './config.js';
 export * from './event.js';
 export * from './finding.js';
+export * from './eventLog.js';
