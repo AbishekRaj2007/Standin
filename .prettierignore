@@ -6,3 +6,5 @@ pnpm-lock.yaml
 PLAN.md
 CLAUDE.md
 test/recordings
+web/.next
+web/next-env.d.ts

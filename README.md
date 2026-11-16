@@ -48,6 +48,25 @@ browser, scripted personas, no model calls):
 pnpm tsx scripts/demo-session.ts
 ```
 
+## Web app
+
+Prefer clicking to typing commands? Start the local web app:
+
+```bash
+pnpm ui        # builds Standin, then serves http://localhost:4400
+```
+
+- **Sessions:** every past run, newest first, with completion, cost and findings by
+  severity, and a link to each report.
+- **New run:** app address, task, personas, model and caps, with a live cost estimate.
+  Nothing is spent until you press Start.
+- **Live run:** the persona's latest screen and its thinking, streamed as it happens.
+- **Setup:** the same checks as `standin doctor`, plus how to get started.
+
+The web app is a Next.js project in `web/` that calls Standin's own code (`src/ui/api.ts`).
+It listens on 127.0.0.1 only and refuses requests from other sites, so a page you visit
+elsewhere cannot start a paid run. Defaults for the form come from `standin.config.*`.
+
 ## Your own app
 
 Create `standin.config.ts` (gitignored; see `standin.config.example.ts`):

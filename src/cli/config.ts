@@ -39,7 +39,9 @@ export async function loadConfigFile(file: string): Promise<Partial<ConfigInput>
       const { readFile } = await import('node:fs/promises');
       return JSON.parse(await readFile(file, 'utf8')) as Partial<ConfigInput>;
     }
-    const mod = (await import(pathToFileURL(file).href)) as { default?: Partial<ConfigInput> };
+    const mod = (await import(
+      /* webpackIgnore: true */ /* turbopackIgnore: true */ pathToFileURL(file).href
+    )) as { default?: Partial<ConfigInput> };
     if (!mod.default) throw new Error('it has no default export');
     return mod.default;
   } catch (err) {

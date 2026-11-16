@@ -15,6 +15,8 @@ export interface SessionPlan {
   seed: number;
   outDir: string;
   now?: Date;
+  /** Called once the session directory exists, before the first run. */
+  onStart?: (dir: string) => void;
 }
 
 /** Runs one persona run into `root`; executeRun in production, a fake in tests. */
@@ -52,6 +54,7 @@ export async function runSession(
     totalUsage: ZERO_USAGE,
   };
   await writeSession(dir, session);
+  plan.onStart?.(dir);
   const total = plan.personas.length * plan.runs;
   let i = 0;
   for (const persona of plan.personas) {

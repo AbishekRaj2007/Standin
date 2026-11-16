@@ -1,7 +1,7 @@
 node_modules/
 dist/
-runs/
-scores/
+/runs/
+/scores/
 .env
 standin.config.*
 !standin.config.example.ts
@@ -15,3 +15,6 @@ test-results/
 fixtures/**/*.js
 fixtures/**/*.js.map
 fixtures/**/*.d.ts
+web/.next/
+web/next-env.d.ts
+*.tsbuildinfo

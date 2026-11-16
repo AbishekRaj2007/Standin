@@ -8,7 +8,8 @@ reasoning behind the rules below.
 
 TypeScript (strict), Node 22+, pnpm, Playwright, `@anthropic-ai/sdk`, zod, commander,
 vitest, sharp. The report viewer is plain HTML and vanilla JavaScript, with no
-framework.
+framework. The local web app in `web/` is Next.js (owner's choice, 2026-11-16); it calls
+`src/ui/api.ts` and adds no framework to the CLI.
 
 The personas run on Claude only, through the Anthropic API. There are no local
 models and no other model backends; that was decided and is recorded under
@@ -31,6 +32,7 @@ pnpm zoo                  # serve the fixture app on localhost:4100 (ZOO_DEFECTS
 pnpm standin run --url http://localhost:4100 --task "Sign up" --persona rush
 pnpm standin report runs/<session>      # rebuild report.json and report.html, no browser
 pnpm standin login --url <login page>   # save a test-account login
+pnpm ui                   # web app on http://localhost:4400 (Next.js in web/)
 pnpm score --dry-run      # zoo scoring plan and estimate
 pnpm score                # zoo scoring pass: calls the API and costs money
 pnpm tsx scripts/record-fixtures.ts     # regenerate scripted test/recordings
@@ -49,6 +51,8 @@ src/doctor    environment checks
 src/signals   friction detectors (pure functions over events)
 src/report    clustering, ranking, report.json
 src/viewer    static replay page
+src/ui        back end for the web app (framework-free; called by web/)
+web/          Next.js web app: sessions, new run, live run, setup
 personas/     persona definitions (YAML)
 fixtures/zoo  test app with planted usability defects
 runs/         run output, gitignored

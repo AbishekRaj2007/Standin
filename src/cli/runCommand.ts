@@ -43,6 +43,8 @@ export interface RunCommandOptions {
   reset?: string;
   /** report.html options (PLAN.md 7.7, 7.8). */
   viewer?: { bundle: boolean; open: boolean };
+  /** Called with the session directory as soon as it exists (used by standin ui). */
+  onSessionStart?: (dir: string) => void;
 }
 
 export const RUN_DEFAULTS = {
@@ -135,6 +137,7 @@ export async function runCommand(
         runs: opts.runs,
         seed,
         outDir: opts.outDir,
+        ...(opts.onSessionStart ? { onStart: opts.onSessionStart } : {}),
       },
       withReset(opts.reset, ({ persona, n, seed: s, root }) => {
         io.out(`\n=== ${persona.displayName}, run ${n} of ${opts.runs} ===`);
