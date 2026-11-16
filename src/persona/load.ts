@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { Persona } from '../types/index.js';
+import { PLAIN_VISITOR } from './default.js';
 
 /** personas/ at the package root, from src/persona or dist/persona. */
 export const PERSONAS_DIR = path.resolve(
@@ -31,6 +32,8 @@ export function parsePersona(text: string, source: string): Persona {
 
 /** Load by name (from personas/) or by path to a YAML file. */
 export function loadPersona(nameOrPath: string, dir = PERSONAS_DIR): Persona {
+  // The Phase 3 agent without persona limits, kept as a baseline for comparison.
+  if (nameOrPath === 'plain') return PLAIN_VISITOR;
   const file = /[\\/]|\.ya?ml$/.test(nameOrPath)
     ? nameOrPath
     : path.join(dir, `${nameOrPath}.yaml`);

@@ -24,6 +24,8 @@ export function buildProgram(): Command {
     .description('run personas against a web app (calls the Claude API and costs money)')
     .requiredOption('--url <url>', 'the app to test')
     .requiredOption('--task <task>', 'what the persona should try to do')
+    .option('--persona <name>', 'persona name or YAML path', RUN_DEFAULTS.persona)
+    .option('--seed <n>', 'seed for trait variation', (v) => Number.parseInt(v, 10))
     .option('--max-steps <n>', 'step cap per run', num, RUN_DEFAULTS.maxSteps)
     .option('--max-cost <usd>', 'cost cap per run in USD', num, RUN_DEFAULTS.maxCost)
     .option('--model <id>', 'Claude model', RUN_DEFAULTS.model)
@@ -38,6 +40,8 @@ export function buildProgram(): Command {
         {
           url: o.url,
           task: o.task,
+          persona: o.persona,
+          seed: o.seed,
           maxSteps: o.maxSteps,
           maxCost: o.maxCost,
           model: o.model,
