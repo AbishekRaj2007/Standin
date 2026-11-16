@@ -474,7 +474,7 @@ Goal: turn event logs into findings. No API calls in this phase.
 - [x] **5.5 Backtrack and loop.** *Check:* as above.
 - [x] **5.6 Slow load.** Threshold from config, default 3 seconds.
   *Check:* fires on `slow-endpoint`.
-- [ ] **5.7 Errors.** Console errors, failed requests, and steps where nothing changed
+- [x] **5.7 Errors.** Console errors, failed requests, and steps where nothing changed
   after a form submit. *Check:* fires on `silent-form-error`.
 - [ ] **5.8 Small tap target.** Mobile profiles only. *Check:* fires on
   `tiny-tap-target` for Signal, not for desktop personas.
