@@ -540,7 +540,7 @@ Goal: a page where anyone can see what happened. Plain HTML and vanilla JavaScri
 - [x] **7.6 Keyboard and layout.** Arrow keys move between steps; the layout works at
   laptop width; light and dark themes follow the system setting.
   *Check:* by eye in both themes.
-- [ ] **7.7 `--bundle` option.** Inline the screenshots as data URIs so that the
+- [x] **7.7 `--bundle` option.** Inline the screenshots as data URIs so that the
   report is one shareable file. *Check:* the bundled file works after being moved.
 - [ ] **7.8 Open automatically.** `standin run` prints the report path and opens it
   unless `--no-open` is given. *Check:* manual run.

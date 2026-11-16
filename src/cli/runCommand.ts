@@ -15,6 +15,8 @@ import { executeRun } from './execute.js';
 import { runSession } from './session.js';
 import { reportCommand } from './reportCommand.js';
 import { WriteUpBatch } from '../report/writeups.js';
+import { buildViewer } from '../viewer/build.js';
+import { openReport } from './open.js';
 
 export interface RunCommandOptions {
   url: string;
@@ -35,6 +37,8 @@ export interface RunCommandOptions {
   storageState?: string;
   /** One extra Claude call per session for finding write-ups (PLAN.md 6.5). */
   writeUps?: boolean;
+  /** report.html options (PLAN.md 7.7, 7.8). */
+  viewer?: { bundle: boolean; open: boolean };
 }
 
 export const RUN_DEFAULTS = {
@@ -152,10 +156,16 @@ export async function runCommand(
         ),
     );
     io.out('');
+    let html = '';
     await reportCommand(
       result.dir,
       {
         ...(opts.slowLoadMs ? { slowLoadMs: opts.slowLoadMs } : {}),
+        buildViewer: async (d, report) =>
+          (html = await buildViewer(d, report, {
+            bundle: opts.viewer?.bundle ?? false,
+            ...(opts.slowLoadMs ? { slowLoadMs: opts.slowLoadMs } : {}),
+          })),
         writeUpModel:
           opts.writeUps === false
             ? null
@@ -168,6 +178,7 @@ export async function runCommand(
       },
       io,
     );
+    if (html && (opts.viewer?.open ?? true)) openReport(html);
     return result;
   } finally {
     await browser.close();

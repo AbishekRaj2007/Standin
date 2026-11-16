@@ -4,6 +4,8 @@ import { Effort } from '../types/index.js';
 import { consoleIo } from './confirm.js';
 import { runCommand, RUN_DEFAULTS } from './runCommand.js';
 import { reportCommand } from './reportCommand.js';
+import { buildViewer } from '../viewer/build.js';
+import { openReport } from './open.js';
 
 const num = (v: string) => {
   const n = Number(v);
@@ -36,6 +38,10 @@ export function buildProgram(): Command {
     .option('--out <dir>', 'run output directory', RUN_DEFAULTS.outDir)
     .option('--headed', 'show the browser window')
     .option('--allow-sleep', 'do not keep a Mac awake during the run')
+    .option('--slow-load-ms <ms>', 'slow-load threshold for findings', num)
+    .option('--no-writeups', 'skip the one Claude call that writes up findings')
+    .option('--bundle', 'inline screenshots so report.html is one shareable file')
+    .option('--no-open', 'do not open the report when the session ends')
     .option('-y, --yes', 'skip the cost confirmation')
     .action(async (o) => {
       const r = await runCommand(
@@ -54,6 +60,9 @@ export function buildProgram(): Command {
           yes: Boolean(o.yes),
           headless: !o.headed,
           allowSleep: Boolean(o.allowSleep),
+          writeUps: o.writeups !== false,
+          ...(o.slowLoadMs ? { slowLoadMs: o.slowLoadMs } : {}),
+          viewer: { bundle: Boolean(o.bundle), open: o.open !== false },
         },
         consoleIo,
       );
@@ -64,12 +73,23 @@ export function buildProgram(): Command {
     .command('report <session-dir>')
     .description('rebuild signals and the report from a session directory, with no browser')
     .option('--slow-load-ms <ms>', 'slow-load threshold', num)
+    .option('--bundle', 'inline screenshots so report.html is one shareable file')
+    .option('--open', 'open the report when done')
     .action(async (dir: string, o) => {
+      let html = '';
       await reportCommand(
         dir,
-        { ...(o.slowLoadMs ? { slowLoadMs: o.slowLoadMs } : {}) },
+        {
+          ...(o.slowLoadMs ? { slowLoadMs: o.slowLoadMs } : {}),
+          buildViewer: async (d, report) =>
+            (html = await buildViewer(d, report, {
+              bundle: Boolean(o.bundle),
+              ...(o.slowLoadMs ? { slowLoadMs: o.slowLoadMs } : {}),
+            })),
+        },
         consoleIo,
       );
+      if (o.open && html) openReport(html);
     });
 
   program
