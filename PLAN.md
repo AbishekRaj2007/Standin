@@ -476,7 +476,7 @@ Goal: turn event logs into findings. No API calls in this phase.
   *Check:* fires on `slow-endpoint`.
 - [x] **5.7 Errors.** Console errors, failed requests, and steps where nothing changed
   after a form submit. *Check:* fires on `silent-form-error`.
-- [ ] **5.8 Small tap target.** Mobile profiles only. *Check:* fires on
+- [x] **5.8 Small tap target.** Mobile profiles only. *Check:* fires on
   `tiny-tap-target` for Signal, not for desktop personas.
 - [ ] **5.9 Close reads.** Three or more `read_closely` actions on one URL.
   *Check:* a recording that triggers it and one that does not.
