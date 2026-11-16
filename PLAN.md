@@ -446,7 +446,7 @@ Goal: three personas that behave differently because the harness makes them.
 - [x] **4.7 Expectation check.** Each step receives the previous expectation and the
   harness's change report, and must answer `expectation_met`.
   *Check:* unit test on prompt assembly.
-- [ ] **4.8 Trait variation.** A seeded generator varies patience and reading speed by
+- [x] **4.8 Trait variation.** A seeded generator varies patience and reading speed by
   up to 20% per run; the seed is stored in the first event.
   *Check:* unit test, the same seed gives the same traits.
 - [ ] **4.9 Wire personas into `standin run`** with `--persona` and `--seed`.
