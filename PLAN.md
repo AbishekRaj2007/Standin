@@ -466,7 +466,7 @@ Goal: turn event logs into findings. No API calls in this phase.
 - [ ] **5.1 Recordings.** Copy event logs from Phase 4 runs into `test/recordings/`,
   one that shows each defect and one clean. Strip nothing; they are the fixtures.
   *Check:* each loads through `readEvents`.
-- [ ] **5.2 Detector interface.** `src/signals/types.ts`:
+- [x] **5.2 Detector interface.** `src/signals/types.ts`:
   `(events: Event[]) => Signal[]`, where a signal has a type, a step index, a target
   description and evidence. *Check:* compiles; one trivial detector passes a test.
 - [ ] **5.3 Dead click.** *Check:* fires on the `dead-button` recording, not on clean.
