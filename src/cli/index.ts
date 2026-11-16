@@ -7,6 +7,26 @@ import { buildViewer } from '../viewer/build.js';
 import { openReport } from './open.js';
 import { findConfig, loadConfigFile, mergeConfig } from './config.js';
 import { DEFAULT_AUTH_FILE, loginCommand } from './login.js';
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { chromium } from 'playwright';
+
+function packageVersion(): string {
+  try {
+    const pkg = createRequire(import.meta.url)('../../package.json') as { version: string };
+    return pkg.version;
+  } catch {
+    return '0.0.0';
+  }
+}
+
+function chromiumInstalled(): boolean {
+  try {
+    return existsSync(chromium.executablePath());
+  } catch {
+    return false;
+  }
+}
 
 const num = (v: string) => {
   const n = Number(v);
@@ -19,6 +39,7 @@ export function buildProgram(): Command {
   const program = new Command();
   program
     .name('standin')
+    .version(packageVersion())
     .description(
       'Send AI personas through a web app in a real browser and report where they got stuck.',
     );
@@ -188,7 +209,7 @@ export function buildProgram(): Command {
     .command('doctor')
     .description('check platform, Node, browser and API key')
     .action(() => {
-      const checks = runDoctor(currentFacts());
+      const checks = runDoctor(currentFacts(), { browserInstalled: chromiumInstalled() });
       console.log(formatChecks(checks));
       if (checks.some((c) => c.status === 'fail')) process.exitCode = 1;
     });

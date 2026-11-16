@@ -1,12 +1,38 @@
 {
   "name": "standin",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Send AI personas through a web app in a real browser and report where they got stuck.",
+  "license": "UNLICENSED",
   "type": "module",
+  "bin": {
+    "standin": "dist/cli/main.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "personas",
+    "README.md",
+    ".env.example"
+  ],
   "engines": {
     "node": ">=22"
   },
+  "packageManager": "pnpm@9.15.9",
+  "keywords": [
+    "usability",
+    "testing",
+    "playwright",
+    "claude",
+    "personas"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -16,7 +42,16 @@
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "standin": "tsx src/cli/main.ts",
     "zoo": "tsx fixtures/zoo/main.ts",
-    "score": "tsx fixtures/zoo/score-main.ts"
+    "score": "tsx fixtures/zoo/score-main.ts",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
+    "commander": "^15.1.0",
+    "playwright": "^1.65.1",
+    "sharp": "^0.35.5",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -28,14 +63,5 @@
     "typescript": "~5.9",
     "typescript-eslint": "^8.72.2",
     "vitest": "^5.1.0"
-  },
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.8.0",
-    "commander": "^15.1.0",
-    "playwright": "^1.65.1",
-    "sharp": "^0.35.5",
-    "yaml": "^2.9.1",
-    "zod": "^4.6.7"
-  },
-  "packageManager": "pnpm@9.15.9"
+  }
 }

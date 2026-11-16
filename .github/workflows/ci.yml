@@ -26,3 +26,28 @@ jobs:
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+
+  package:
+    name: npx tarball on ${{ matrix.os }}
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm pack --pack-destination ${{ runner.temp }}
+      - name: Run the tarball with npx from an empty folder
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir empty && cd empty
+          npx --yes --package="$(ls ../standin-*.tgz)" standin --version
+          npx --yes --package="$(ls ../standin-*.tgz)" standin --help
