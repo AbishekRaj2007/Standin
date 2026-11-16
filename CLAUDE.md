@@ -18,7 +18,6 @@ Runs on macOS, Linux and Windows. See `PLAN.md` A10.
 
 ## Commands
 
-Update this section when the scaffold exists; these are the intended commands.
 
 ```bash
 pnpm install
@@ -132,4 +131,4 @@ These are the product. A change that violates one makes the personas behave like
 
 ## Current state
 
-Nothing is built yet. Next task: 0.1 in `PLAN.md`.
+Phases 0-2 are built (scaffold, zoo, browser layer). Next task: 3.1 in `PLAN.md`.
