@@ -29,6 +29,7 @@ export interface ExecuteRunOptions {
   storageState?: string;
   slowResponseMs?: number;
   log: (line: string) => void;
+  signal?: AbortSignal;
 }
 
 /**
@@ -87,6 +88,7 @@ export async function executeRun(o: ExecuteRunOptions): Promise<RunResult> {
         charge: chargeSeconds,
         sight: downscaledSight,
         log: o.log,
+        ...(o.signal ? { signal: o.signal } : {}),
         finish: (trace) => opened.close(trace),
       },
     );

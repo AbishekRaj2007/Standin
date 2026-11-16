@@ -64,6 +64,8 @@ export function capMessage(outcome: RunOutcome, reason: string): string | null {
       return `Stopped: ${reason}. Raise it with --max-steps or maxSteps in config.`;
     case 'cost_cap':
       return `Stopped: ${reason}. Raise it with --max-cost or maxCostUsd in config.`;
+    case 'stopped':
+      return 'Stopped by you.';
     case 'error':
       return `The run failed: ${reason}`;
     default:

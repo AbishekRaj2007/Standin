@@ -46,7 +46,7 @@ export const EstimateRequest = RunRequest.pick({
 export interface JobView {
   id: string;
   request: RunRequest;
-  status: 'running' | 'done' | 'failed';
+  status: 'running' | 'stopping' | 'stopped' | 'done' | 'failed';
   startedAt: string;
   endedAt: string | null;
   session: string | null;
@@ -58,6 +58,7 @@ export type JobEvent =
 
 interface Job extends Omit<JobView, 'session'> {
   sessionDir: string | null;
+  abort: AbortController;
   lines: string[];
   listeners: Set<(e: JobEvent) => void>;
 }
@@ -97,7 +98,8 @@ export function createApi(opts: StandinApiOptions) {
     session: j.sessionDir ? path.basename(j.sessionDir) : null,
     error: j.error,
   });
-  const running = () => [...jobs.values()].find((j) => j.status === 'running') ?? null;
+  const running = () =>
+    [...jobs.values()].find((j) => j.status === 'running' || j.status === 'stopping') ?? null;
 
   async function configDefaults(): Promise<Record<string, unknown>> {
     try {
@@ -234,6 +236,7 @@ export function createApi(opts: StandinApiOptions) {
       endedAt: null,
       sessionDir: null,
       error: null,
+      abort: new AbortController(),
       lines: [],
       listeners: new Set(),
     };
@@ -267,6 +270,7 @@ export function createApi(opts: StandinApiOptions) {
         writeUps: request.writeUps,
         ...(request.storageState ? { storageState: path.resolve(root, request.storageState) } : {}),
         viewer: { bundle: false, open: false },
+        signal: job.abort.signal,
         onSessionStart: (dir) => {
           job.sessionDir = dir;
           emit({ type: 'session', id: path.basename(dir) });
@@ -275,7 +279,7 @@ export function createApi(opts: StandinApiOptions) {
       io,
     )
       .then((res) => {
-        job.status = res ? 'done' : 'failed';
+        job.status = job.abort.signal.aborted ? 'stopped' : res ? 'done' : 'failed';
         if (!res)
           job.error =
             job.lines
@@ -306,13 +310,31 @@ export function createApi(opts: StandinApiOptions) {
     };
   }
 
+  /**
+   * Stops a run: the current persona stops before its next step, no further runs
+   * start, and the report is built from what was recorded. The step in progress
+   * finishes first, so stopping takes a few seconds.
+   */
+  function stop(id: string): JobView {
+    const j = jobs.get(id);
+    if (!j) throw new ApiError(404, 'No such run.');
+    if (j.status === 'running') {
+      j.status = 'stopping';
+      j.abort.abort();
+      const line = 'Stopping after the current step…';
+      j.lines.push(line);
+      j.listeners.forEach((l) => l({ type: 'line', line }));
+    }
+    return view(j);
+  }
+
   /** Replays what happened so far, then streams new events until the run ends. */
   function subscribe(id: string, listener: (e: JobEvent) => void): () => void {
     const j = jobs.get(id);
     if (!j) throw new ApiError(404, 'No such run.');
     for (const line of j.lines) listener({ type: 'line', line });
     if (j.sessionDir) listener({ type: 'session', id: path.basename(j.sessionDir) });
-    if (j.status !== 'running') {
+    if (j.status !== 'running' && j.status !== 'stopping') {
       listener({ type: 'done', job: view(j) });
       return () => {};
     }
@@ -340,7 +362,19 @@ export function createApi(opts: StandinApiOptions) {
     }
   }
 
-  return { meta, doctor, estimate, sessions, startRun, job, subscribe, runFile, root, outDir };
+  return {
+    meta,
+    doctor,
+    estimate,
+    sessions,
+    startRun,
+    stop,
+    job,
+    subscribe,
+    runFile,
+    root,
+    outDir,
+  };
 }
 
 export type StandinApi = ReturnType<typeof createApi>;

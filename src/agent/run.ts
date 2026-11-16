@@ -61,6 +61,8 @@ export interface RunDeps {
   log?: (line: string) => void;
   /** Called once at the end with the trace path, e.g. to stop Playwright tracing. */
   finish?: (tracePath: string) => Promise<void>;
+  /** Stop requested by the person; checked before each step. */
+  signal?: AbortSignal;
 }
 
 export interface RunResult {
@@ -131,6 +133,11 @@ export async function runOnce(cfg: RunConfig, deps: RunDeps): Promise<RunResult>
     });
 
     for (let step = 1; step <= cfg.maxSteps; step++) {
+      if (deps.signal?.aborted) {
+        outcome = 'stopped';
+        reason = 'stopped by you';
+        break;
+      }
       const obs = await deps.browser.observe();
       const shot = shotName(step);
       await writeFile(path.join(cfg.run.shotsDir, shot), obs.png);

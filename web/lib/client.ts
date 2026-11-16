@@ -10,7 +10,7 @@ export interface PersonaInfo {
 
 export interface JobView {
   id: string;
-  status: 'running' | 'done' | 'failed';
+  status: 'running' | 'stopping' | 'stopped' | 'done' | 'failed';
   startedAt: string;
   endedAt: string | null;
   session: string | null;

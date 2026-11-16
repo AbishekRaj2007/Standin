@@ -45,6 +45,8 @@ export interface RunCommandOptions {
   viewer?: { bundle: boolean; open: boolean };
   /** Called with the session directory as soon as it exists (used by standin ui). */
   onSessionStart?: (dir: string) => void;
+  /** Stops the session: the current run ends before its next step and no more start. */
+  signal?: AbortSignal;
 }
 
 export const RUN_DEFAULTS = {
@@ -138,6 +140,7 @@ export async function runCommand(
         seed,
         outDir: opts.outDir,
         ...(opts.onSessionStart ? { onStart: opts.onSessionStart } : {}),
+        ...(opts.signal ? { signal: opts.signal } : {}),
       },
       withReset(opts.reset, ({ persona, n, seed: s, root }) => {
         io.out(`\n=== ${persona.displayName}, run ${n} of ${opts.runs} ===`);
@@ -157,6 +160,7 @@ export async function runCommand(
           facts,
           browser,
           log: io.out,
+          ...(opts.signal ? { signal: opts.signal } : {}),
           ...(opts.storageState ? { storageState: opts.storageState } : {}),
         });
       }),
@@ -181,7 +185,7 @@ export async function runCommand(
             ...(opts.slowLoadMs ? { slowLoadMs: opts.slowLoadMs } : {}),
           })),
         writeUpModel:
-          opts.writeUps === false
+          opts.writeUps === false || opts.signal?.aborted
             ? null
             : new ClaudeStepModel({
                 model: opts.model,

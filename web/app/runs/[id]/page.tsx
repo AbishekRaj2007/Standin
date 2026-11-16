@@ -2,7 +2,15 @@
 
 import Link from 'next/link';
 import { use, useEffect, useRef, useState } from 'react';
-import { getJson, modelShort, type JobView } from '@/lib/client';
+import { getJson, modelShort, postJson, type JobView } from '@/lib/client';
+
+const STATUS_LABEL: Record<JobView['status'], string> = {
+  running: 'Running',
+  stopping: 'Stopping',
+  stopped: 'Stopped',
+  done: 'Finished',
+  failed: 'Failed',
+};
 
 type JobDetail = JobView & { lines: string[]; latestShot: string | null };
 
@@ -23,6 +31,17 @@ export default function LiveRunPage({ params }: { params: Promise<{ id: string }
   const [lines, setLines] = useState<string[]>([]);
   const [shot, setShot] = useState<string | null>(null);
   const [showTokens, setShowTokens] = useState(false);
+  const [stopping, setStopping] = useState(false);
+
+  async function stopRun() {
+    setStopping(true);
+    try {
+      const j = await postJson<JobView>(`/api/jobs/${id}/stop`, {});
+      setJob((cur) => (cur ? { ...cur, ...j } : cur));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
   const [error, setError] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
@@ -59,7 +78,7 @@ export default function LiveRunPage({ params }: { params: Promise<{ id: string }
         .then((j) => j.latestShot && setShot(j.latestShot))
         .catch(() => {});
     refresh();
-    if (job.status !== 'running') return;
+    if (job.status !== 'running' && job.status !== 'stopping') return;
     const t = setInterval(refresh, 2000);
     return () => clearInterval(t);
   }, [id, job?.status]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -98,10 +117,22 @@ export default function LiveRunPage({ params }: { params: Promise<{ id: string }
         </div>
         <div className="head-actions">
           <span className={`status ${job.status}`}>
-            {job.status === 'running' && <span className="dot-live" />}
-            {job.status === 'running' ? 'Running' : job.status === 'done' ? 'Finished' : 'Failed'}
+            {(job.status === 'running' || job.status === 'stopping') && (
+              <span className="dot-live" />
+            )}
+            {STATUS_LABEL[job.status]}
           </span>
-          {job.status === 'done' && job.session && (
+          {(job.status === 'running' || job.status === 'stopping') && (
+            <button
+              className="btn ghost danger"
+              disabled={job.status === 'stopping' || stopping}
+              onClick={stopRun}
+              title="The persona stops after the step it is on; the report covers what was recorded."
+            >
+              {job.status === 'stopping' || stopping ? 'Stopping…' : 'Stop'}
+            </button>
+          )}
+          {(job.status === 'done' || job.status === 'stopped') && job.session && (
             <a
               className="btn"
               href={`/files/${job.session}/report.html`}
@@ -122,7 +153,7 @@ export default function LiveRunPage({ params }: { params: Promise<{ id: string }
         </div>
         <span className="small muted">
           {runsDone} of {total} runs finished
-          {job.status === 'running' && current ? ` · now: ${current.replace(/=/g, '').trim()}` : ''}
+          {(job.status === 'running' || job.status === 'stopping') && current ? ` · now: ${current.replace(/=/g, '').trim()}` : ''}
         </span>
       </div>
 

@@ -663,3 +663,15 @@ code {
     align-items: flex-start;
   }
 }
+
+.btn.ghost.danger {
+  color: var(--blocker);
+  border-color: var(--blocker-soft);
+}
+.btn.ghost.danger:hover:not(:disabled) {
+  background: var(--blocker-soft);
+}
+.status.stopping,
+.status.stopped {
+  color: var(--major);
+}

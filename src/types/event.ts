@@ -61,6 +61,7 @@ export const RunOutcome = z.enum([
   'step_cap',
   'cost_cap',
   'error',
+  'stopped',
 ]);
 export type RunOutcome = z.infer<typeof RunOutcome>;
 

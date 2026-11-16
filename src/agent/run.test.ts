@@ -131,4 +131,21 @@ describe('runOnce', () => {
     expect(patienceLevel(10, 100)).toBe('about_to_leave');
     expect(patienceLevel(0, 100)).toBe('gone');
   });
+
+  it('stops before the next step when asked, and records it', async () => {
+    const stop = new AbortController();
+    const model = new FakeStepModel([
+      click,
+      () => {
+        stop.abort();
+        return click;
+      },
+      click,
+    ]);
+    const r = await runOnce(cfg(), { model, browser: new FakeBrowser(), signal: stop.signal });
+    expect(r.outcome).toBe('stopped');
+    expect(r.steps).toBe(2);
+    expect(model.requests).toHaveLength(2);
+    expect((await readEvents(run.dir)).at(-1)).toMatchObject({ kind: 'end', outcome: 'stopped' });
+  });
 });

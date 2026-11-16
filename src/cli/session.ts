@@ -17,6 +17,8 @@ export interface SessionPlan {
   now?: Date;
   /** Called once the session directory exists, before the first run. */
   onStart?: (dir: string) => void;
+  /** Stop requested: no further runs start. */
+  signal?: AbortSignal;
 }
 
 /** Runs one persona run into `root`; executeRun in production, a fake in tests. */
@@ -59,6 +61,7 @@ export async function runSession(
   let i = 0;
   for (const persona of plan.personas) {
     for (let n = 1; n <= plan.runs; n++) {
+      if (plan.signal?.aborted) break;
       const seed = runSeed(plan.seed, persona.name, n);
       const r = await execute({ persona, n, seed, root: dir });
       session.runs.push({
