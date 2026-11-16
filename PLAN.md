@@ -380,11 +380,11 @@ Goal: everything the harness needs from the browser, with no AI involved yet.
 
 Goal: the first real run. No persona limits yet; this phase proves the loop.
 
-- [ ] **3.1 Read the docs.** Read the current Anthropic docs for the TypeScript SDK:
+- [x] **3.1 Read the docs.** Read the current Anthropic docs for the TypeScript SDK:
   image input, structured outputs, prompt caching, stop reasons, errors. Record the
   exact request shape as a comment at the top of `src/agent/claude.ts`.
   *Check:* the comment exists and cites the pages read.
-- [ ] **3.2 Claude client.** `src/agent/claude.ts`: model and effort from config,
+- [x] **3.2 Claude client.** `src/agent/claude.ts`: model and effort from config,
   streaming with the SDK's final-message helper, `stop_reason` handling (`refusal`
   and `max_tokens` become typed errors), the SDK's typed error classes, and token
   usage, cost and model time returned with every call. Expose it behind a small
