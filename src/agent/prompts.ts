@@ -5,7 +5,7 @@ import path from 'node:path';
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'prompts');
 const cache = new Map<string, string>();
 
-export function loadPrompt(name: 'system' | 'step' | 'writeup'): string {
+export function loadPrompt(name: 'system' | 'step' | 'writeup' | 'click'): string {
   let text = cache.get(name);
   if (text === undefined) {
     text = readFileSync(path.join(DIR, `${name}.md`), 'utf8').replace(/\r\n/g, '\n');

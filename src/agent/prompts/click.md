@@ -1,0 +1,1 @@
+You are looking at a screenshot of a web page. When asked to click something, answer with the x and y pixel position, in the screenshot you were given, of the point you would click. The origin is the top-left corner.

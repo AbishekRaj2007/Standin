@@ -294,18 +294,92 @@ export function formatUsage(u: Usage, model: string): string {
 /**
  * Rough per-step cost before any run has been measured. Assumptions, stated so
  * they can be replaced by measured numbers (PLAN.md 8.2): about 1,500 cached
- * system tokens, an image of roughly width*height/750 tokens, 300 tokens of step
- * text, and 1,500 output tokens including thinking at medium effort.
+ * system tokens, an image of ceil(w/28) * ceil(h/28) visual tokens (computer-use
+ * docs, Opus 4.7 and later), 300 tokens of step text, and 1,500 output tokens
+ * including thinking at medium effort.
  */
 export function estimateStepCostUsd(
   model: string,
   shot: { width: number; height: number },
 ): number {
-  const imageTokens = Math.ceil((shot.width * shot.height) / 750);
+  const imageTokens = imageTokensFor(shot);
   return costUsd(model, {
     inputTokens: imageTokens + 300,
     cacheReadTokens: 1500,
     cacheWriteTokens: 0,
     outputTokens: 1500,
   });
+}
+
+export function imageTokensFor(shot: { width: number; height: number }): number {
+  return Math.ceil(shot.width / 28) * Math.ceil(shot.height / 28);
+}
+
+// ---------- click-accuracy spike (PLAN.md 3.7) ----------
+
+/**
+ * Asks Claude to click a named target using Anthropic's computer toolset
+ * (`computer_toolset_20260801`, GA, no beta header; docs:
+ * https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool).
+ * The screenshot goes in the first user message; the first `left_click`
+ * tool_use's `input.coordinate` ([x, y] in screenshot pixels) is the answer.
+ * Used only by the spike script to compare against plain coordinates.
+ */
+export async function computerToolsetClick(opts: {
+  model: string;
+  effort: Effort;
+  png: Buffer;
+  instruction: string;
+  client?: Pick<Anthropic, 'messages'>;
+}): Promise<{ point: { x: number; y: number } | null; usage: Usage; modelMs: number }> {
+  const client = opts.client ?? new Anthropic();
+  const t0 = Date.now();
+  let message: Anthropic.Message;
+  try {
+    message = await client.messages
+      .stream({
+        model: opts.model,
+        max_tokens: 16000,
+        thinking: { type: 'adaptive' },
+        output_config: { effort: opts.effort },
+        tools: [{ type: 'computer_toolset_20260801' }],
+        messages: [
+          {
+            role: 'user',
+            content: [
+              {
+                type: 'image',
+                source: {
+                  type: 'base64',
+                  media_type: 'image/png',
+                  data: opts.png.toString('base64'),
+                },
+              },
+              {
+                type: 'text',
+                text: `This is the current screenshot. ${opts.instruction} Do it with a single left_click; do not take another screenshot.`,
+              },
+            ],
+          },
+        ],
+      })
+      .finalMessage();
+  } catch (err) {
+    throw explainSdkError(err);
+  }
+  const usage = usageOf(message.model ?? opts.model, message.usage as Anthropic.Beta.BetaUsage);
+  if (message.stop_reason === 'refusal') throw new ModelRefusalError(null, null, usage);
+  if (message.stop_reason === 'max_tokens') throw new ModelMaxTokensError(usage);
+  for (const block of message.content) {
+    if (
+      block.type === 'tool_use' &&
+      block.toolset_name === 'computer' &&
+      block.name === 'left_click'
+    ) {
+      const c = (block.input as { coordinate?: unknown }).coordinate;
+      if (Array.isArray(c) && c.length === 2 && c.every((n) => typeof n === 'number'))
+        return { point: { x: c[0] as number, y: c[1] as number }, usage, modelMs: Date.now() - t0 };
+    }
+  }
+  return { point: null, usage, modelMs: Date.now() - t0 };
 }
