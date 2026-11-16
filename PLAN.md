@@ -295,7 +295,7 @@ Goal: an empty but working TypeScript project with the shared data shapes define
 - [ ] **0.7 CI on three platforms.** GitHub Actions running `pnpm build`, `pnpm lint`
   and `pnpm test` on `macos-latest`, `ubuntu-latest` and `windows-latest`.
   *Check:* all three are green.
-- [ ] **0.8 `standin doctor`.** Reports OS, CPU architecture, chip (Apple Silicon or
+- [x] **0.8 `standin doctor`.** Reports OS, CPU architecture, chip (Apple Silicon or
   Intel on macOS) and Node version, and whether `ANTHROPIC_API_KEY` is set (never
   printing it). On Apple Silicon, warn if Node is running under Rosetta (an x64 Node
   build) and say to install the arm64 build. System facts are injected so that they

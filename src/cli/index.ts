@@ -1,4 +1,5 @@
 import { Command } from 'commander';
+import { currentFacts, formatChecks, runDoctor } from '../doctor/index.js';
 
 export function buildProgram(): Command {
   const program = new Command();
@@ -26,7 +27,11 @@ export function buildProgram(): Command {
   program
     .command('doctor')
     .description('check platform, Node, browser and API key')
-    .action(() => notImplemented('doctor'));
+    .action(() => {
+      const checks = runDoctor(currentFacts());
+      console.log(formatChecks(checks));
+      if (checks.some((c) => c.status === 'fail')) process.exitCode = 1;
+    });
 
   return program;
 }
