@@ -552,7 +552,7 @@ finding and understand what went wrong in under a minute.
 
 Goal: numbers that say how good the tool is. This phase spends the most API money.
 
-- [ ] **8.1 Scoring matrix.** `fixtures/zoo/matrix.json`: the clean build, each defect
+- [x] **8.1 Scoring matrix.** `fixtures/zoo/matrix.json`: the clean build, each defect
   alone, and three combinations, with the task for each.
   *Check:* validates against a schema.
 - [ ] **8.2 `standin score`.** Starts the zoo with each defect set, runs the personas,

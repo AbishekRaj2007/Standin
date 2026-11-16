@@ -2,7 +2,7 @@
   {
     "id": "below-fold-submit",
     "description": "The sign-up submit button sits below a long block of text with no scroll hint.",
-    "page": "/signup",
+    "pages": ["/signup"],
     "task": "signup",
     "signals": ["expectation_mismatch", "close_reads", "gave_up"],
     "personas": ["rush", "signal"]
@@ -10,7 +10,7 @@
   {
     "id": "jargon-label",
     "description": "The dashboard's primary action reads 'Provision tenant workspace' instead of 'Create project'.",
-    "page": "/dashboard",
+    "pages": ["/dashboard"],
     "task": "project",
     "signals": ["unknown_term", "gave_up", "close_reads"],
     "personas": ["asha"]
@@ -18,7 +18,7 @@
   {
     "id": "dead-button",
     "description": "The 'Create account' button does nothing when clicked.",
-    "page": "/signup",
+    "pages": ["/signup"],
     "task": "signup",
     "signals": ["dead_click", "repeat_click", "expectation_mismatch"],
     "personas": ["rush", "asha", "signal"]
@@ -26,7 +26,7 @@
   {
     "id": "silent-form-error",
     "description": "Creating a project without a description fails and shows no error message.",
-    "page": "/projects",
+    "pages": ["/projects/new", "/projects"],
     "task": "project",
     "signals": ["error", "expectation_mismatch", "repeat_click"],
     "personas": ["rush", "asha", "signal"]
@@ -34,7 +34,7 @@
   {
     "id": "misleading-link",
     "description": "A nav link labelled 'Invite your team' leads to the pricing page.",
-    "page": "/pricing",
+    "pages": ["/pricing", "/dashboard"],
     "task": "invite",
     "signals": ["expectation_mismatch", "backtrack"],
     "personas": ["rush", "asha", "signal"]
@@ -42,7 +42,7 @@
   {
     "id": "slow-endpoint",
     "description": "Creating a project takes eight seconds.",
-    "page": "/projects",
+    "pages": ["/projects/new", "/projects"],
     "task": "project",
     "signals": ["slow_load", "gave_up"],
     "personas": ["rush", "signal"]
@@ -50,7 +50,7 @@
   {
     "id": "tiny-tap-target",
     "description": "On mobile the landing page 'Sign up' button is 20 by 20 pixels.",
-    "page": "/",
+    "pages": ["/"],
     "task": "signup",
     "signals": ["small_tap_target", "dead_click"],
     "personas": ["signal"]
@@ -58,7 +58,7 @@
   {
     "id": "hidden-step",
     "description": "'Invite teammate' is hidden in an unlabelled overflow menu on the project page.",
-    "page": "/projects/:id",
+    "pages": ["/projects/:id"],
     "task": "invite",
     "signals": ["gave_up", "expectation_mismatch", "close_reads"],
     "personas": ["rush", "asha", "signal"]

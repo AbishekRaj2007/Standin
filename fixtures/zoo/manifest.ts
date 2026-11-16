@@ -12,8 +12,8 @@ export const ZOO_TASKS = {
 export const DefectEntry = z.object({
   id: z.enum(DEFECT_IDS),
   description: z.string(),
-  /** URL path pattern; `:id` matches one segment. */
-  page: z.string().startsWith('/'),
+  /** URL path patterns where its signals land; `:id` matches one segment. */
+  pages: z.array(z.string().startsWith('/')).min(1),
   task: z.enum(['signup', 'project', 'invite']),
   signals: z.array(SignalType).min(1),
   personas: z.array(z.string()).min(1),
@@ -33,4 +33,20 @@ export function pathMatches(pattern: string, path: string): boolean {
     '^' + pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/:[a-z]+/gi, '[^/]+') + '/?$',
   );
   return re.test(path);
+}
+
+export const MatrixRow = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  defects: z.array(z.enum(DEFECT_IDS)),
+  task: z.enum(['signup', 'project', 'invite']),
+});
+export type MatrixRow = z.infer<typeof MatrixRow>;
+
+export const Matrix = z
+  .array(MatrixRow)
+  .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length, 'duplicate row id')
+  .refine((rows) => rows.some((r) => r.defects.length === 0), 'needs a clean row');
+
+export function loadMatrix(file = new URL('./matrix.json', import.meta.url)): MatrixRow[] {
+  return Matrix.parse(JSON.parse(readFileSync(file, 'utf8')));
 }

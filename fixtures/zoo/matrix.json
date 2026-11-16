@@ -1,0 +1,62 @@
+[
+  {
+    "id": "clean",
+    "defects": [],
+    "task": "invite"
+  },
+  {
+    "id": "below-fold-submit",
+    "defects": ["below-fold-submit"],
+    "task": "signup"
+  },
+  {
+    "id": "jargon-label",
+    "defects": ["jargon-label"],
+    "task": "project"
+  },
+  {
+    "id": "dead-button",
+    "defects": ["dead-button"],
+    "task": "signup"
+  },
+  {
+    "id": "silent-form-error",
+    "defects": ["silent-form-error"],
+    "task": "project"
+  },
+  {
+    "id": "misleading-link",
+    "defects": ["misleading-link"],
+    "task": "invite"
+  },
+  {
+    "id": "slow-endpoint",
+    "defects": ["slow-endpoint"],
+    "task": "project"
+  },
+  {
+    "id": "tiny-tap-target",
+    "defects": ["tiny-tap-target"],
+    "task": "signup"
+  },
+  {
+    "id": "hidden-step",
+    "defects": ["hidden-step"],
+    "task": "invite"
+  },
+  {
+    "id": "combo-invite",
+    "defects": ["jargon-label", "hidden-step"],
+    "task": "invite"
+  },
+  {
+    "id": "combo-project",
+    "defects": ["slow-endpoint", "silent-form-error"],
+    "task": "project"
+  },
+  {
+    "id": "combo-mobile",
+    "defects": ["tiny-tap-target", "misleading-link"],
+    "task": "invite"
+  }
+]
