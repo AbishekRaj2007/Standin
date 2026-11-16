@@ -509,7 +509,7 @@ Goal: several runs become one ranked list of findings.
   suggested fix for each. The wording must say "simulated" and never predict what
   real users will do. **(spends API money, small)**
   *Check:* the output validates and each write-up cites a step.
-- [ ] **6.6 Terminal summary.** After a session: task completion per persona, then
+- [x] **6.6 Terminal summary.** After a session: task completion per persona, then
   findings by severity with the path to the report.
   *Check:* snapshot test of the output.
 - [ ] **6.7 `standin report <session-dir>`.** Rebuild signals and the report from
