@@ -443,7 +443,7 @@ Goal: three personas that behave differently because the harness makes them.
 - [x] **4.6 Capped notes.** The persona's `notes` output replaces the previous notes
   and is truncated to the cap. No other history is sent.
   *Check:* unit test, the request never contains earlier screenshots.
-- [ ] **4.7 Expectation check.** Each step receives the previous expectation and the
+- [x] **4.7 Expectation check.** Each step receives the previous expectation and the
   harness's change report, and must answer `expectation_met`.
   *Check:* unit test on prompt assembly.
 - [ ] **4.8 Trait variation.** A seeded generator varies patience and reading speed by
