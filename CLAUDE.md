@@ -21,13 +21,21 @@ Runs on macOS, Linux and Windows. See `PLAN.md` A10.
 
 ```bash
 pnpm install
-pnpm build
+pnpm exec playwright install chromium
+pnpm build                # tsc to dist/ plus prompts and viewer assets
+pnpm lint                 # eslint and prettier --check
 pnpm test                 # unit tests, no browser, no API calls
 pnpm test:e2e             # browser tests against the zoo, no model calls
 pnpm standin doctor       # checks platform, Node, browser and API key
-pnpm zoo                  # serve the fixture app on localhost:4100
+pnpm zoo                  # serve the fixture app on localhost:4100 (ZOO_DEFECTS=a,b)
 pnpm standin run --url http://localhost:4100 --task "Sign up" --persona rush
+pnpm standin report runs/<session>      # rebuild report.json and report.html, no browser
+pnpm standin login --url <login page>   # save a test-account login
+pnpm score --dry-run      # zoo scoring plan and estimate
 pnpm score                # zoo scoring pass: calls the API and costs money
+pnpm tsx scripts/record-fixtures.ts     # regenerate scripted test/recordings
+pnpm tsx scripts/demo-session.ts        # scripted demo session and report.html, no API
+pnpm tsx scripts/click-spike.ts         # PLAN.md 3.7: calls the API and costs money
 ```
 
 ## Layout
@@ -131,4 +139,17 @@ These are the product. A change that violates one makes the personas behave like
 
 ## Current state
 
-Phases 0-5 are built without API calls. Tasks that spend API money (3.6 check, 3.7, 4.9 check, 4.10) and 5.1 (real recordings) are open. `test/recordings/` holds scripted recordings until real ones exist.
+All code for phases 0 to 9 is built and tested without API calls (`pnpm test`,
+`pnpm test:e2e`). Open in `PLAN.md`:
+
+- Tasks that spend API money and need `ANTHROPIC_API_KEY` plus a go-ahead: 3.6 check,
+  3.7, 4.9 check, 4.10, 6.5 check, 6.8, 8.5, 8.6, 8.7, 9.6.
+- 5.1: `test/recordings/` holds scripted stand-ins until real Phase 4 recordings exist.
+- 7.8 and 9.2: manual checks (a real `standin run` opening the report; a person logging
+  in through `standin login`).
+- 9.5: README scores and cost sections wait on 8.5 and 8.7.
+- 9.7: the npm name `standin` is taken and the licence is undecided.
+- 0.7: CI on GitHub has not been confirmed green from here (the repository is private).
+
+Next: run 3.6 (`pnpm zoo`, then `pnpm standin run --persona plain --task "Sign up for an
+account"`) to measure the cost of one run.

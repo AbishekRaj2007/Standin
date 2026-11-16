@@ -625,8 +625,12 @@ Record each as it is made, with the date and the numbers behind it.
 
 | Decision | Status |
 |---|---|
-| Name | Open. Check npm before publishing (9.7). |
-| Open source or product | Open. Building the CLI first keeps both possible. |
+| Name | Open. **`standin` is taken on npm** (checked 2026-11-16, version 1.0.1 published by someone else). Pick another package name before publishing; the CLI command can stay `standin`. |
+| Open source or product | Open. Building the CLI first keeps both possible. `package.json` says `UNLICENSED` until this is decided (9.7). |
 | Click method | Open. Settled by task 3.7. |
 | Model backend | **Claude only (2026-11-16).** Local models were dropped: in a manual test, Qwen3-VL 8B on a 16 GB Mac kept reasoning and stopping. Not to be revisited without a new reason. |
 | Default Claude model | `claude-opus-5-5` until task 8.7, which tests Haiku and Sonnet. |
+| Change kinds `focus` and `input` | **Added (2026-11-16).** Found while recording fixtures: a click into a text field and typing into it are not DOM mutations, so the harness reported "nothing changed", told the persona its click failed, and every field focus looked like a dead click. A click that moves the cursor into a field is now `focus`, and typed text landing in a field is `input`. |
+| Recordings for detector tests | **Scripted stand-ins (2026-11-16).** `test/recordings/` holds recordings from `scripts/record-fixtures.ts`: real browser and harness, scripted persona outputs. Task 5.1 stays open until recordings from Phase 4 runs with Claude are added next to them. |
+| Clustering | As written in 6.2: one finding per page, signal type and target. The same dead button therefore yields several findings (dead click, repeated clicks, expectation mismatch). Revisit in 8.6 if it crowds the top five. |
+
