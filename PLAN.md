@@ -495,7 +495,7 @@ Goal: several runs become one ranked list of findings.
 - [x] **6.1 Multiple runs.** `--runs N` and `--persona a,b,c` run sequentially, each
   into its own run directory under one session directory with a `session.json` index.
   *Check:* unit test with mocked runs.
-- [ ] **6.2 Clustering.** Group signals across runs into findings by page (URL path),
+- [x] **6.2 Clustering.** Group signals across runs into findings by page (URL path),
   signal type and target. *Check:* unit test, the same dead button in three runs
   becomes one finding with three occurrences.
 - [ ] **6.3 Severity.** Rank by: did it end the run, the share of runs affected, and
