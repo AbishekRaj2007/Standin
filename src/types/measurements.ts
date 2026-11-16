@@ -48,6 +48,8 @@ export const Measurements = z.object({
   visibleErrorTexts: z.array(z.string()),
   element: ElementInfo.nullable(),
   formSubmit: z.boolean(),
+  /** After a submit, the same form is on screen again (silent failure candidate). */
+  sameFormAfter: z.boolean().default(false),
   change: ChangeReport.nullable(),
   regionWordCount: z.number().int().nonnegative().nullable(),
   loadMs: z.number().nonnegative().nullable(),

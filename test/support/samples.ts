@@ -58,6 +58,7 @@ export function sampleMeasurements(overrides: Partial<Measurements> = {}): Measu
     visibleErrorTexts: [],
     element: null,
     formSubmit: false,
+    sameFormAfter: false,
     change: null,
     regionWordCount: null,
     loadMs: null,

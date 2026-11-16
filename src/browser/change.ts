@@ -1,0 +1,40 @@
+import type { Page } from 'playwright';
+import type { ChangeKind, ChangeReport } from '../types/index.js';
+
+/**
+ * Injected into every document: counts DOM mutations for change detection
+ * (PLAN.md 2.5). Harness-only; nothing here reaches the persona.
+ */
+export const CHANGE_INIT_SCRIPT = `(() => {
+  if (window.__standin) return;
+  const s = { mutations: 0, last: performance.now() };
+  window.__standin = s;
+  const start = () => {
+    new MutationObserver((list) => { s.mutations += list.length; s.last = performance.now(); })
+      .observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  };
+  if (document.documentElement) start(); else document.addEventListener('DOMContentLoaded', start);
+})();`;
+
+export async function readMutations(page: Page): Promise<number> {
+  return page
+    .evaluate(
+      () => (window as unknown as { __standin?: { mutations: number } }).__standin?.mutations ?? 0,
+    )
+    .catch(() => 0);
+}
+
+export function classifyChange(c: {
+  navigated: boolean;
+  networkRequests: number;
+  domMutations: number;
+}): ChangeKind {
+  if (c.navigated) return 'navigation';
+  if (c.networkRequests > 0) return 'network';
+  if (c.domMutations > 0) return 'dom';
+  return 'none';
+}
+
+export function buildChangeReport(c: Omit<ChangeReport, 'kind'>): ChangeReport {
+  return { ...c, kind: classifyChange(c) };
+}

@@ -336,33 +336,33 @@ locally and in CI on all three platforms.
 
 Goal: everything the harness needs from the browser, with no AI involved yet.
 
-- [ ] **2.1 Launch.** `src/browser/launch.ts`: start Chromium with a device profile
+- [x] **2.1 Launch.** `src/browser/launch.ts`: start Chromium with a device profile
   (viewport, touch, user agent) and Playwright tracing on.
   *Check:* e2e test opens the zoo at desktop and at 375px.
-- [ ] **2.2 Origin allowlist.** Route every request; block navigation to origins not
+- [x] **2.2 Origin allowlist.** Route every request; block navigation to origins not
   on the allowlist and report it to a callback. Default allowlist: localhost.
   *Check:* e2e test, a link to an outside site is blocked and reported.
-- [ ] **2.3 Observe.** `observe()` returns the full-resolution viewport screenshot,
+- [x] **2.3 Observe.** `observe()` returns the full-resolution viewport screenshot,
   URL, page title, time since the last action settled, console errors and failed
   requests since the last observation. *Check:* e2e test against a zoo page that logs
   an error.
-- [ ] **2.4 Act.** `act(action)` performs click (x, y), type (text into the focused
+- [x] **2.4 Act.** `act(action)` performs click (x, y), type (text into the focused
   element), scroll (direction, amount), back and wait. Coordinates arrive in
   downscaled screenshot space and are mapped to real pixels by the scale factor.
   *Check:* e2e test completes zoo sign-up with coordinate clicks only.
-- [ ] **2.5 Change detection.** After each action, wait for the page to settle and
+- [x] **2.5 Change detection.** After each action, wait for the page to settle and
   report what changed: navigation, network requests, DOM mutations (through an
   injected MutationObserver), or nothing. *Check:* e2e test, `dead-button` reports
   nothing changed; a working button reports a change.
-- [ ] **2.6 Element measurement.** For a click point, record harness-only facts about
+- [x] **2.6 Element measurement.** For a click point, record harness-only facts about
   the element underneath: tag, role, visible text, width and height.
   *Check:* e2e test, `tiny-tap-target` reports a size under 44px.
-- [ ] **2.7 Throttling.** Apply CPU slowdown and network conditions through a CDP
+- [x] **2.7 Throttling.** Apply CPU slowdown and network conditions through a CDP
   session from a profile object. *Check:* e2e test, a throttled page load is
   measurably slower than an unthrottled one.
-- [ ] **2.8 Region capture.** `captureRegion(rect)` returns a full-resolution crop,
+- [x] **2.8 Region capture.** `captureRegion(rect)` returns a full-resolution crop,
   for `read_closely`. *Check:* e2e test compares crop dimensions.
-- [ ] **2.9 Throttle calibration.** Add a benchmark page to the zoo (`/__zoo/bench`)
+- [x] **2.9 Throttle calibration.** Add a benchmark page to the zoo (`/__zoo/bench`)
   that does a fixed amount of work. The harness times it unthrottled, then picks the
   CDP CPU slowdown that brings it to the throttle profile's target time, so that
   Signal's "phone" is equally slow on any machine. Store the measured factor in the
