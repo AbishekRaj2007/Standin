@@ -139,21 +139,18 @@ These are the product. A change that violates one makes the personas behave like
 
 ## Current state
 
-All code for phases 0 to 9 is built and tested without API calls (`pnpm test`,
-`pnpm test:e2e`). Open in `PLAN.md`:
+All code for phases 0 to 9 is built. Done with the API so far: 3.6, 3.7, 4.9, 4.10;
+5.1 has real recordings (`test/recordings/real-*`) next to the scripted ones. Measured
+costs are in `README.md` and under Decisions in `PLAN.md`.
 
-- Tasks that spend API money and need credentials plus a go-ahead: 6.5 check, 6.8, 8.5, 8.6, 8.7, 9.6.
-- 5.1: `test/recordings/` holds scripted stand-ins until real Phase 4 recordings exist.
-- 7.8 and 9.2: manual checks (a real `standin run` opening the report; a person logging
-  in through `standin login`).
-- 9.5: README scores and cost sections wait on 8.5 and 8.7.
+Still open in `PLAN.md`, none of it building work:
+
+- Runs that spend API money: 6.5 check, 6.8, 8.5, 8.6, 8.7, 9.6.
+- Manual checks: 7.8 (a real `standin run` opening the report), 9.2 (a person logging in
+  through `standin login`).
+- 9.5: README zoo scores wait on 8.5.
 - 9.7: the npm name `standin` is taken and the licence is undecided.
 - 0.7: CI on GitHub has not been confirmed green from here (the repository is private).
 
-3.6 is done: one Phase 3 run completes zoo sign-up for $0.11 on claude-opus-5-5
-(recorded under Decisions in `PLAN.md`). 3.7 is done: plain coordinates and the computer
-toolset both hit 24/24, so plain coordinates stay (Decisions in `PLAN.md`).
-Checkpoint 3 is reached. 4.9 is done: all three personas complete sign-up on the
-clean zoo ($0.21 a session). 4.10 is done: Asha gave up on jargon-label; nobody gave up on
-below-fold-submit or slow-endpoint (limits may be loose). Next: 5.1, copy real recordings
-into test/recordings, then 6.5 and 6.8.
+The local, gitignored `standin.config.mjs` sets Haiku 5.5 for cheap runs; the project
+default stays Opus 5.5 until 8.7.

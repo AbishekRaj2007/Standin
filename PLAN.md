@@ -463,7 +463,7 @@ defect that the Phase 3 agent completed.
 
 Goal: turn event logs into findings. No API calls in this phase.
 
-- [ ] **5.1 Recordings.** Copy event logs from Phase 4 runs into `test/recordings/`,
+- [x] **5.1 Recordings.** Copy event logs from Phase 4 runs into `test/recordings/`,
   one that shows each defect and one clean. Strip nothing; they are the fixtures.
   *Check:* each loads through `readEvents`.
 - [x] **5.2 Detector interface.** `src/signals/types.ts`:

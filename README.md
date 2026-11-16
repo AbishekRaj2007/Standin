@@ -126,8 +126,19 @@ reproducible with one command.
 Each persona step is one Claude request with a screenshot. Before any run Standin prints
 an estimate and asks. Step and cost caps are on by default (40 steps, $2 per run).
 
-**Not measured yet.** Cost per session for each model (Opus 5.5, Sonnet 5.5, Haiku 5.5)
-comes from PLAN.md 3.6 and 8.7 and will be recorded here.
+Measured on the zoo (2026-11-16), one run per persona:
+
+| Session                                                | Opus 5.5    | Haiku 5.5     |
+| ------------------------------------------------------ | ----------- | ------------- |
+| Rush, Asha and Signal sign up (clean app)              | $0.21       | $0.0075       |
+| Four personas sign up and create a project, per defect | $0.37–$0.52 | not measured  |
+| One step                                               | about $0.01 | about $0.0003 |
+
+Haiku is about 28 times cheaper. In its first run it also tapped about 200 px off target
+on the phone screen and reported three false "major" findings on a bug-free app, so use it
+for quick smoke checks and Opus 5.5 for reports you act on, until the model comparison
+(`PLAN.md` 8.7) settles the default. Pick the model with `--model` or `model` in config.
+Sonnet 5.5 is not measured yet.
 
 ## Limits
 
@@ -136,8 +147,8 @@ comes from PLAN.md 3.6 and 8.7 and will be recorded here.
 - CAPTCHAs, email verification and real payments are out of scope; use test accounts
   and saved logins.
 - Results vary between runs; read findings across runs, never from one.
-- `test/recordings/` currently holds scripted recordings for the detector tests; recordings
-  from real persona runs will be added when they exist.
+- In early runs, only one persona gave up across three planted defects; the enforced
+  limits may still be too loose, which the zoo scores will show.
 
 ## Development
 
