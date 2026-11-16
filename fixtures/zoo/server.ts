@@ -6,6 +6,7 @@ import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { DEFECT_IDS, type DefectId } from './defectIds.js';
+import { BENCH_HTML } from '../../src/browser/bench.js';
 
 export interface ZooOptions {
   defects?: readonly DefectId[];
@@ -280,12 +281,7 @@ export async function startZoo(opts: ZooOptions = {}): Promise<Zoo> {
       </form><p><a href="/signup">Create an account</a></p></div>`,
     );
 
-  const benchPage = () =>
-    page('Benchmark', `<p id="bench">running…</p>`, {
-      script: `(function(){var t0=performance.now();var x=0;for(var i=0;i<3e6;i++){x=(x*31+i)%1000003;}
-var arr=[];for(var j=0;j<20000;j++){arr.push({k:j%97,v:Math.sqrt(j)});}arr.sort(function(a,b){return a.k-b.k||a.v-b.v});
-var ms=performance.now()-t0;window.__benchMs=ms;window.__benchResult=x+arr.length;document.getElementById('bench').textContent='done in '+ms.toFixed(1)+' ms';})();`,
-    });
+  const benchPage = () => BENCH_HTML;
 
   // ---------- routing ----------
 
@@ -341,6 +337,7 @@ var ms=performance.now()-t0;window.__benchMs=ms;window.__benchResult=x+arr.lengt
       const body = 'x'.repeat(200_000);
       return send(res, 200, page('Heavy', `<p>Heavy page</p><!--${body}-->`));
     }
+    if (p.startsWith('/__zoo/')) return send(res, 404, '{"error":"not found"}', 'application/json');
 
     if (method === 'GET' && p === '/') return send(res, 200, landing(user));
     if (p === '/help')

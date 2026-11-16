@@ -325,7 +325,7 @@ Goal: a small app to test against, with every defect in A7 switchable.
 - [x] **1.5 Defect manifest.** `fixtures/zoo/defects.json`: for each defect its ID,
   the page it lives on, the task it affects, the signals expected to catch it, and
   the personas expected to hit it. *Check:* validates against a zod schema.
-- [ ] **1.6 Scripted smoke test.** A Playwright script (`pnpm test:e2e`, separate from
+- [x] **1.6 Scripted smoke test.** A Playwright script (`pnpm test:e2e`, separate from
   `pnpm test`) that completes the clean flow with fixed selectors.
   *Check:* passes on the clean build and fails with `dead-button` on.
 
