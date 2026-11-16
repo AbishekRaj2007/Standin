@@ -501,7 +501,7 @@ Goal: several runs become one ranked list of findings.
 - [x] **6.3 Severity.** Rank by: did it end the run, the share of runs affected, and
   whether harness and persona signals agree. Three levels: blocker, major, minor.
   *Check:* unit tests on constructed inputs.
-- [ ] **6.4 `report.json`.** Findings with severity, confidence (runs affected out of
+- [x] **6.4 `report.json`.** Findings with severity, confidence (runs affected out of
   total), personas affected, and references to run and step for every occurrence.
   *Check:* validates against the `Finding` schema.
 - [ ] **6.5 Finding write-ups.** One Claude call per session turns the clustered
