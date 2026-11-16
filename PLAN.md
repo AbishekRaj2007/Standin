@@ -436,7 +436,7 @@ Goal: three personas that behave differently because the harness makes them.
 - [x] **4.4 Downscaled sight.** Resize the screenshot by the persona's scale before
   sending it. Full resolution is still saved to `shots/`.
   *Check:* unit test on image dimensions.
-- [ ] **4.5 `read_closely`.** The action returns a full-resolution crop on the next
+- [x] **4.5 `read_closely`.** The action returns a full-resolution crop on the next
   step and charges reading time for the words in that region (word count taken from
   the DOM by the harness, never shown to the persona).
   *Check:* e2e test against the zoo.
