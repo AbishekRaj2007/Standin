@@ -451,7 +451,7 @@ Goal: three personas that behave differently because the harness makes them.
   *Check:* unit test, the same seed gives the same traits.
 - [x] **4.9 Wire personas into `standin run`** with `--persona` and `--seed`.
   **(spends API money)** *Check:* all three personas run the clean zoo.
-- [ ] **4.10 Behaviour check.** Run each persona against `below-fold-submit`,
+- [x] **4.10 Behaviour check.** Run each persona against `below-fold-submit`,
   `jargon-label` and `slow-endpoint`. **(spends API money)**
   *Check:* runs differ visibly between personas and at least one gives up. If none
   does, tighten the enforced limits, not the prompts.
@@ -635,4 +635,5 @@ Record each as it is made, with the date and the numbers behind it.
 | Clustering | As written in 6.2: one finding per page, signal type and target. The same dead button therefore yields several findings (dead click, repeated clicks, expectation mismatch). Revisit in 8.6 if it crowds the top five. |
 | Measured cost of one run (3.6) | **2026-11-16, claude-opus-5-5, effort medium.** The Phase 3 agent (`--persona plain`, full-resolution 1280x800 screenshots) completed sign-up on the clean zoo in 9 steps for **$0.1128** (about $0.0125 per step; the up-front estimate was $0.037 per step). The 2,703-token system prefix was written to the cache once and read from it on every later step. Use `--cost-per-run 0.11` with `pnpm score` until persona runs (smaller screenshots, more steps) are measured. |
 | Persona runs on the clean zoo (4.9) | **2026-11-16, claude-opus-5-5, seed 49, task "Sign up for an account".** All three completed. Rush: 8 steps, 28.8 of 79.2 simulated s, $0.057 (submitted with Enter instead of clicking). Asha: 9 steps, 29.3 of 355.9 s, $0.088 (said several times that she saw nothing about payment). Signal: 9 steps, 38.5 of 129.9 s, $0.070, calibrated CPU slowdown 48.78x (benchmark 12 ms to 624 ms against a 600 ms target). Session $0.21 with no findings; the system prefix was read from the cache on every step after the first. |
+| Behaviour check (4.10) | **2026-11-16, claude-opus-5-5, seed 410, rush/asha/signal plus the Phase 3 `plain` agent, $1.38 for 12 runs.** below-fold-submit: all four completed (11 steps each); one minor finding. jargon-label: **Asha gave up** ("The only button says 'Provision tenant workspace', and I don't understand those words"); Rush, Signal and plain completed; 9 minor findings. slow-endpoint: all four completed; Signal used the most patience (78 simulated s). Checkpoint 4 is met (a give-up on a defect the Phase 3 agent completed), but only one persona gave up: below-fold-submit and slow-endpoint did not stop anyone, so the enforced limits may still be too loose (A9). Findings were all rated minor with one run per persona. |
 
