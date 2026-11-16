@@ -17,6 +17,7 @@ import { reportCommand } from './reportCommand.js';
 import { WriteUpBatch } from '../report/writeups.js';
 import { buildViewer } from '../viewer/build.js';
 import { openReport } from './open.js';
+import { apiKeyProblem, capMessage, reachProblem, targetProblem } from './guards.js';
 
 export interface RunCommandOptions {
   url: string;
@@ -92,8 +93,12 @@ export async function runCommand(
   io: Io,
 ): Promise<RunCommandResult | null> {
   const facts = currentFacts();
-  if (!facts.env.ANTHROPIC_API_KEY?.trim()) {
-    io.err('ANTHROPIC_API_KEY is not set. Export it before running personas (see .env.example).');
+  const problem =
+    targetProblem(opts.url, opts.allowedOrigins) ??
+    apiKeyProblem(facts.env) ??
+    (await reachProblem(opts.url));
+  if (problem) {
+    io.err(problem);
     return null;
   }
   const personas = opts.personas.map((p) => loadPersona(p));
@@ -151,11 +156,14 @@ export async function runCommand(
           ...(opts.storageState ? { storageState: opts.storageState } : {}),
         });
       },
-      (r, i, total) =>
+      (r, i, total) => {
         io.out(
           `--- run ${i}/${total}: ${r.outcome} (${r.reason}) in ${r.steps} steps, ` +
             `${r.personaSeconds.toFixed(0)} simulated s, $${r.usage.costUsd.toFixed(4)}`,
-        ),
+        );
+        const cap = capMessage(r.outcome, r.reason);
+        if (cap) io.out(cap);
+      },
     );
     io.out('');
     let html = '';

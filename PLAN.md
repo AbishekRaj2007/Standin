@@ -591,7 +591,7 @@ Windows.
 - [ ] **9.2 Login.** `standin login` opens a visible browser for the developer to log
   in with a test account, then saves Playwright storage state to a gitignored file
   that later runs load. *Check:* manual, against the zoo with a login wall added.
-- [ ] **9.3 Guard rails.** A non-localhost URL that is not on the allowlist stops
+- [x] **9.3 Guard rails.** A non-localhost URL that is not on the allowlist stops
   with a message saying how to allow it. A missing API key, an unreachable URL and a
   hit cap each give a one-line explanation.
   *Check:* unit tests for each message.
