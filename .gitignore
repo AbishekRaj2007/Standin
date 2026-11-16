@@ -1,0 +1,11 @@
+node_modules/
+dist/
+runs/
+scores/
+.env
+standin.config.*
+!standin.config.example.ts
+.standin/
+*.log
+coverage/
+test-results/

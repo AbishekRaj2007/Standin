@@ -1,0 +1,8 @@
+node_modules
+dist
+runs
+scores
+pnpm-lock.yaml
+PLAN.md
+CLAUDE.md
+test/recordings
